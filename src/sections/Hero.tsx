@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import { motion, useMotionValue, useScroll, useSpring, useTransform } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { profile } from "@/data/content";
@@ -25,77 +26,59 @@ function RoleCycler() {
   );
 }
 
-type Box = { x: number; y: number; w: number; d: number; h: number; tone?: "signal" | "sky" };
-
-// isometric projection helpers
-const S = 22;
-const iso = (x: number, y: number, z: number) => [250 + (x - y) * 0.866 * S, 300 + (x + y) * 0.5 * S - z * S] as const;
-const pts = (a: (readonly [number, number])[]) => a.map((p) => p.join(",")).join(" ");
-
-const BOXES: Box[] = [
-  { x: -6, y: -2, w: 3, d: 3, h: 9 },
-  { x: -2, y: -5, w: 3, d: 3, h: 6, tone: "sky" },
-  { x: 2, y: -6, w: 2, d: 4, h: 11 },
-  { x: -4, y: 2, w: 4, d: 3, h: 4 },
-  { x: 1, y: -1, w: 3, d: 3, h: 7 },
-  { x: 5, y: -2, w: 2, d: 3, h: 5, tone: "signal" },
-  { x: 0, y: 3, w: 3, d: 2, h: 3 },
-  { x: 4, y: 2, w: 3, d: 3, h: 2 },
-];
-
-function Rooftops() {
-  const sorted = [...BOXES].sort((a, b) => a.x + a.y - (b.x + b.y));
-  // the runner's route hops across rooftop centers
-  const route = [BOXES[3], BOXES[0], BOXES[1], BOXES[4], BOXES[2], BOXES[5], BOXES[7]]
-    .map((b) => iso(b.x + b.w / 2, b.y + b.d / 2, b.h));
-  const d = "M" + route.map((p) => p.join(",")).join(" L");
-
+/**
+ * Full-figure portrait on a bright slab. The figure rises in behind a mask, a red edge stripe
+ * slices down, and HUD tags pin to it. Swap /chase-portrait.webp for the final image.
+ */
+function Portrait({ ready }: { ready: boolean }) {
+  const ease = [0.16, 1, 0.3, 1] as const;
   return (
-    <div aria-hidden className="relative aspect-square w-full max-w-[560px]">
-      <svg viewBox="0 0 500 500" className="h-full w-full overflow-visible">
-        <defs>
-          <linearGradient id="fade" x1="0" x2="0" y1="0" y2="1">
-            <stop offset="0.55" stopColor="white" stopOpacity="1" />
-            <stop offset="1" stopColor="white" stopOpacity="0" />
-          </linearGradient>
-          <mask id="fadeMask"><rect width="500" height="500" fill="url(#fade)" /></mask>
-        </defs>
-        <g mask="url(#fadeMask)">
-          {sorted.map((b, i) => {
-            const { x, y, w, d: dp, h } = b;
-            const top = [iso(x, y, h), iso(x + w, y, h), iso(x + w, y + dp, h), iso(x, y + dp, h)];
-            const left = [iso(x, y + dp, h), iso(x + w, y + dp, h), iso(x + w, y + dp, 0), iso(x, y + dp, 0)];
-            const right = [iso(x + w, y, h), iso(x + w, y + dp, h), iso(x + w, y + dp, 0), iso(x + w, y, 0)];
-            const fill = b.tone === "signal" ? ["#e04a4a", "#d42a2a", "#a91e1e"] : b.tone === "sky" ? ["#e9f4fb", "#9cc7e3", "#6ba7cf"] : ["#ffffff", "#e6eaee", "#cfd5db"];
-            return (
-              <motion.g key={i} initial={{ opacity: 0, y: 60 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 + i * 0.07, duration: 0.9, ease: [0.16, 1, 0.3, 1] }}>
-                <polygon points={pts(left)} fill={fill[1]} />
-                <polygon points={pts(right)} fill={fill[2]} />
-                <polygon points={pts(top)} fill={fill[0]} stroke="rgba(20,23,26,0.08)" />
-              </motion.g>
-            );
-          })}
-        </g>
-        <motion.path
-          id="route"
-          d={d}
-          fill="none"
-          stroke="#d42a2a"
-          strokeWidth="3"
-          strokeLinejoin="round"
-          strokeDasharray="1 0"
-          initial={{ pathLength: 0 }}
-          animate={{ pathLength: 1 }}
-          transition={{ delay: 1.3, duration: 1.8, ease: "easeInOut" }}
-        />
-        <g>
-          <rect x="-6" y="-6" width="12" height="12" fill="#d42a2a" transform="rotate(45)" />
-          <animateMotion dur="5s" repeatCount="indefinite" begin="3.1s" rotate="0">
-            <mpath href="#route" />
-          </animateMotion>
-        </g>
-      </svg>
-      <div className="absolute right-0 top-[8%] font-mono text-[10px] uppercase tracking-[0.3em] text-ink/60">Route // CC-01</div>
+    <div className="relative mx-auto aspect-[3/4] w-full max-w-[460px]">
+      {/* bright slab behind the figure */}
+      <motion.div
+        aria-hidden
+        initial={{ clipPath: "inset(100% 0 0 0)" }}
+        animate={ready ? { clipPath: "inset(0% 0 0 0)" } : {}}
+        transition={{ delay: 0.4, duration: 1.1, ease }}
+        className="clip-panel soft-shadow absolute inset-x-[8%] bottom-0 top-[6%] bg-white"
+      >
+        <div className="grid-floor absolute inset-0 opacity-60" />
+        <div className="absolute inset-y-0 right-0 w-2 bg-signal" />
+        <div className="absolute bottom-[18%] left-0 h-px w-full bg-ink/10" />
+      </motion.div>
+      {/* sweeping red slash */}
+      <motion.div
+        aria-hidden
+        initial={{ scaleX: 0, rotate: -18 }}
+        animate={ready ? { scaleX: 1, rotate: -18 } : {}}
+        transition={{ delay: 1.1, duration: 0.8, ease }}
+        className="absolute left-[-10%] top-[44%] h-3 w-[120%] origin-left bg-signal/90"
+      />
+      {/* the figure */}
+      <motion.div
+        initial={{ opacity: 0, y: 80 }}
+        animate={ready ? { opacity: 1, y: 0 } : {}}
+        transition={{ delay: 0.75, duration: 1.2, ease }}
+        className="absolute inset-0 flex items-end justify-center"
+      >
+        <Image src="/chase-portrait.webp" alt="Chase Curtis" width={506} height={1109} priority className="h-[96%] w-auto object-contain drop-shadow-[0_30px_30px_rgba(20,23,26,0.18)]" />
+      </motion.div>
+      {/* HUD tags */}
+      {[
+        { t: "Operator // C. Curtis", c: "left-0 top-[12%]", d: 1.5 },
+        { t: "Class // Frontend", c: "right-0 top-[52%]", d: 1.7 },
+        { t: "Status // Available", c: "left-[2%] bottom-[10%]", d: 1.9, red: true },
+      ].map((tag) => (
+        <motion.span
+          key={tag.t}
+          initial={{ opacity: 0, x: -12 }}
+          animate={ready ? { opacity: 1, x: 0 } : {}}
+          transition={{ delay: tag.d, duration: 0.6 }}
+          className={`clip-tag absolute ${tag.c} bg-white/90 px-3 py-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.22em] backdrop-blur ${tag.red ? "text-signal" : "text-ink/70"} soft-shadow`}
+        >
+          {tag.t}
+        </motion.span>
+      ))}
     </div>
   );
 }
@@ -109,7 +92,7 @@ export function Hero({ ready }: { ready: boolean }) {
 
   const mx = useMotionValue(0), my = useMotionValue(0);
   const smx = useSpring(mx, { stiffness: 60, damping: 20 }), smy = useSpring(my, { stiffness: 60, damping: 20 });
-  const coreX = useTransform(smx, (v) => v * -30), coreY = useTransform(smy, (v) => v * -30);
+  const coreX = useTransform(smx, (v) => v * -16), coreY = useTransform(smy, (v) => v * -12);
   const textX = useTransform(smx, (v) => v * 12), textY = useTransform(smy, (v) => v * 12);
 
   useEffect(() => {
@@ -172,13 +155,10 @@ export function Hero({ ready }: { ready: boolean }) {
         </motion.div>
 
         <motion.div
-          initial={{ opacity: 0, scale: 0.6, rotate: -30 }}
-          animate={ready ? { opacity: 1, scale: 1, rotate: 0 } : {}}
-          transition={{ delay: 0.6, duration: 1.4, ease: [0.16, 1, 0.3, 1] }}
           style={{ x: coreX, y: coreY }}
-          className="mx-auto hidden w-full justify-center md:flex"
+          className="mx-auto flex w-full max-w-[340px] justify-center md:max-w-none"
         >
-          <Rooftops />
+          <Portrait ready={ready} />
         </motion.div>
       </div>
 

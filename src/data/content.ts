@@ -116,11 +116,6 @@ export const loadout = {
   ops: ["Git & GitHub", "Vercel", "Shopify", "REST APIs"],
 };
 
-export const ticker = [
-  "React", "TypeScript", "Next.js", "Tailwind CSS", "Framer Motion", "Canvas",
-  "Accessibility", "Performance", "Responsive UI", "Design systems", "Shopify", "Vercel",
-];
-
 // VERIFY: carried from the old site
 export const transmissions = [
   {

@@ -7,7 +7,6 @@ import { ScrollHud } from "@/components/ScrollHud";
 import { HireBeacon } from "@/components/HireBeacon";
 import { Nav } from "@/components/Nav";
 import { Hero } from "@/sections/Hero";
-import { Ticker } from "@/sections/Ticker";
 import { Missions } from "@/sections/Missions";
 import { Dossier } from "@/sections/Dossier";
 import { Transmissions } from "@/sections/Transmissions";
@@ -27,7 +26,6 @@ export default function Home() {
       <Nav ready={ready} />
       <main>
         <Hero ready={ready} />
-        <Ticker />
         <Missions />
         <Dossier />
         <Transmissions />
