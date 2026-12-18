@@ -34,7 +34,11 @@ function RoleCycler() {
  */
 function Portrait({ ready }: { ready: boolean }) {
   const [reduced, setReduced] = useState(false);
+  const [tagsIn, setTagsIn] = useState(false);
   useEffect(() => setReduced(window.matchMedia("(prefers-reduced-motion: reduce)").matches), []);
+  const usesVideo = !!portrait.video && !reduced;
+  // Tags land in the last second of the portrait animation (or right away when there is no video).
+  const showTags = ready && (usesVideo ? tagsIn : true);
   const ease = [0.16, 1, 0.3, 1] as const;
   return (
     <div className="relative mx-auto aspect-[3/4] w-full max-w-[460px]">
@@ -55,7 +59,7 @@ function Portrait({ ready }: { ready: boolean }) {
         transition={{ delay: 0.75, duration: 1.2, ease }}
         className="absolute inset-x-[8%] bottom-0 top-[6%] flex items-end justify-center overflow-hidden [mask-image:linear-gradient(to_bottom,black_80%,transparent)]"
       >
-        {portrait.video && !reduced ? (
+        {usesVideo && portrait.video ? (
           <AlphaVideo
             src={portrait.video}
             webm={portrait.webm ?? undefined}
@@ -63,6 +67,8 @@ function Portrait({ ready }: { ready: boolean }) {
             height={portrait.height}
             play={ready}
             label="Chase Curtis"
+            onNearEnd={() => setTagsIn(true)}
+            nearEnd={0.9}
             className="h-full w-full object-cover object-top"
           />
         ) : portrait.end || portrait.poster ? (
@@ -77,16 +83,16 @@ function Portrait({ ready }: { ready: boolean }) {
       </motion.div>
       {/* HUD tags */}
       {[
-        { t: "Operator // C. Curtis", c: "left-0 top-[12%]", d: 1.5 },
-        { t: "Class // Frontend", c: "right-0 top-[52%]", d: 1.7 },
-        { t: "Status // Available", c: "left-[2%] bottom-[10%]", d: 1.9, red: true },
+        { t: "Operator // C. Curtis", c: "left-0 top-[12%]", d: 0 },
+        { t: "Class // Frontend", c: "right-0 top-[52%]", d: 0.15 },
+        { t: "Status // Available", c: "left-[2%] bottom-[10%]", d: 0.3, red: true },
       ].map((tag) => (
         <motion.span
           key={tag.t}
-          initial={{ opacity: 0, x: -12 }}
-          animate={ready ? { opacity: 1, x: 0 } : {}}
-          transition={{ delay: tag.d, duration: 0.6 }}
-          className={`clip-tag absolute ${tag.c} border border-white/60 bg-white/40 px-3 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.22em] shadow-[inset_0_1px_0_rgba(255,255,255,0.7),0_8px_24px_rgba(20,23,26,0.12)] backdrop-blur-md backdrop-saturate-150 ${tag.red ? "text-signal" : "text-ink"}`}
+          initial={{ opacity: 0, x: -14, filter: "blur(6px)" }}
+          animate={showTags ? { opacity: 1, x: 0, filter: "blur(0px)" } : {}}
+          transition={{ delay: tag.d, duration: 0.55, ease }}
+          className={`clip-tag glass-tag absolute ${tag.c} py-1.5 pl-4 pr-4 font-mono text-[10px] font-semibold uppercase tracking-[0.22em] ${tag.red ? "text-signal-deep" : "text-ink"}`}
         >
           {tag.t}
         </motion.span>

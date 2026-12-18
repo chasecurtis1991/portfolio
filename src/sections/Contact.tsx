@@ -106,7 +106,7 @@ export function Contact() {
                     whileTap={{ scale: 0.97 }}
                     className="clip-btn group relative w-full overflow-hidden bg-signal py-5 font-display text-base font-black uppercase tracking-[0.25em] text-white disabled:opacity-60"
                   >
-                    <span aria-hidden className="absolute inset-y-0 left-0 w-1/3 animate-sweep bg-gradient-to-r from-transparent via-white/50 to-transparent" />
+                    <span aria-hidden className="shine-track [--shine:0.5]" />
                     <span className="relative">{status === "sending" ? "Transmitting..." : "Send transmission →"}</span>
                   </motion.button>
                 </motion.form>

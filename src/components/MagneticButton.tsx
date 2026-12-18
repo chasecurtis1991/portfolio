@@ -41,7 +41,7 @@ export function MagneticButton({
         styles[variant], className
       )}
     >
-      <span aria-hidden className="pointer-events-none absolute inset-y-0 left-0 w-1/3 animate-sweep bg-gradient-to-r from-transparent via-white/40 to-transparent" />
+      <span aria-hidden className="shine-track" />
       <span className="relative flex items-center gap-3">{children}</span>
     </motion.a>
   );

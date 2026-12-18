@@ -18,6 +18,27 @@ body { background: #f4f5f6; }
   .clip-btn {
     clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
   }
+  /* frosted glass tag: blurred + brightened backdrop, mostly-opaque white so text reads over the video */
+  .glass-tag {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.86), rgba(244, 246, 248, 0.72));
+    -webkit-backdrop-filter: blur(14px) saturate(160%) brightness(1.15);
+    backdrop-filter: blur(14px) saturate(160%) brightness(1.15);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 0 rgba(20, 23, 26, 0.08);
+  }
+  /* Endless button shine: a strip of repeating light bands slides by exactly one tile per cycle at
+     constant speed, so the loop has no restart frame. Gap between passes comes from the tile width. */
+  .shine-track {
+    position: absolute;
+    inset-block: 0;
+    left: 0;
+    width: 440%;
+    pointer-events: none;
+    background-image: linear-gradient(105deg, transparent 43%, rgba(255, 255, 255, var(--shine, 0.42)) 50%, transparent 57%);
+    background-size: 50% 100%;
+    background-repeat: repeat-x;
+    animation: shine 4.8s linear infinite;
+    will-change: transform;
+  }
   .clip-tag {
     clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
   }
@@ -46,6 +67,10 @@ body { background: #f4f5f6; }
 }
 .glitch::before { color: #d42a2a; animation: glitch-a 3.6s infinite steps(1); mix-blend-mode: multiply; clip-path: inset(100% 0 0 0); }
 .glitch::after { color: #0a6fb0; animation: glitch-b 3.1s infinite steps(1); mix-blend-mode: multiply; clip-path: inset(100% 0 0 0); }
+@keyframes shine {
+  from { transform: translate3d(-50%, 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
 @keyframes glitch-a {
   0%, 88%, 100% { clip-path: inset(100% 0 0 0); transform: none; }
   89% { clip-path: inset(10% 0 70% 0); transform: translate(-6px, 0); }

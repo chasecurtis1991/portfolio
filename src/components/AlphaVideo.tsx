@@ -14,6 +14,8 @@ export function AlphaVideo({
   play,
   label,
   className,
+  onNearEnd,
+  nearEnd = 1,
 }: {
   src: string;
   webm?: string;
@@ -22,9 +24,14 @@ export function AlphaVideo({
   play: boolean;
   label: string;
   className?: string;
+  /** Fired once when playback reaches `nearEnd` seconds before the end (or ends). */
+  onNearEnd?: () => void;
+  nearEnd?: number;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const nearEndRef = useRef(onNearEnd);
+  nearEndRef.current = onNearEnd;
 
   useEffect(() => {
     const video = videoRef.current;
@@ -103,9 +110,18 @@ export function AlphaVideo({
     const rvfc = (video as HTMLVideoElement & { requestVideoFrameCallback?: RVFC }).requestVideoFrameCallback?.bind(video);
     let raf = 0;
     let stopped = false;
+    let fired = false;
+    const checkEnd = () => {
+      if (fired || !video.duration) return;
+      if (video.ended || video.currentTime >= video.duration - nearEnd) {
+        fired = true;
+        nearEndRef.current?.();
+      }
+    };
     const loop = () => {
       if (stopped) return;
       draw();
+      checkEnd();
       if (video.paused || video.ended) return;
       if (rvfc) rvfc(loop);
       else raf = requestAnimationFrame(loop);
@@ -114,7 +130,7 @@ export function AlphaVideo({
       cancelAnimationFrame(raf);
       loop();
     };
-    const onReady = () => draw();
+    const onReady = () => { draw(); if (video.ended) checkEnd(); };
     video.addEventListener("play", onPlay);
     video.addEventListener("loadeddata", onReady);
     video.addEventListener("seeked", onReady);
@@ -129,7 +145,7 @@ export function AlphaVideo({
       video.removeEventListener("ended", onReady);
       cleanupGl();
     };
-  }, [width, height]);
+  }, [width, height, nearEnd]);
 
   useEffect(() => {
     const video = videoRef.current;
