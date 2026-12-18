@@ -2,7 +2,7 @@
 import Image from "next/image";
 import { motion, useMotionValue, useScroll, useSpring, useTransform } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
-import { profile } from "@/data/content";
+import { portrait, profile } from "@/data/content";
 import { MagneticButton } from "@/components/MagneticButton";
 
 function RoleCycler() {
@@ -54,14 +54,35 @@ function Portrait({ ready }: { ready: boolean }) {
         transition={{ delay: 1.1, duration: 0.8, ease }}
         className="absolute left-[-10%] top-[44%] h-3 w-[120%] origin-left bg-signal/90"
       />
-      {/* the figure */}
+      {/* the figure: plays once (fade in, arms cross, smile) and holds the last frame */}
       <motion.div
-        initial={{ opacity: 0, y: 80 }}
+        initial={{ opacity: 0, y: 40 }}
         animate={ready ? { opacity: 1, y: 0 } : {}}
         transition={{ delay: 0.75, duration: 1.2, ease }}
-        className="absolute inset-0 flex items-end justify-center"
+        className="absolute inset-x-[8%] bottom-0 top-[6%] flex items-end justify-center overflow-hidden"
       >
-        <Image src="/chase-portrait.webp" alt="Chase Curtis" width={506} height={1109} priority className="h-[96%] w-auto object-contain drop-shadow-[0_30px_30px_rgba(20,23,26,0.18)]" />
+        {portrait.video ? (
+          ready && (
+            <video
+              src={portrait.video}
+              poster={portrait.poster ?? undefined}
+              autoPlay
+              muted
+              playsInline
+              preload="auto"
+              aria-label="Chase Curtis"
+              className="h-full w-full object-cover object-top"
+            />
+          )
+        ) : portrait.poster ? (
+          <Image src={portrait.poster} alt="Chase Curtis" fill priority className="object-cover object-top" sizes="460px" />
+        ) : (
+          <div aria-hidden className="relative grid h-full w-full place-items-center">
+            <span className="font-display text-[9rem] font-semibold leading-none text-ink/[0.06]">CC</span>
+            <span className="absolute bottom-[24%] font-mono text-[10px] uppercase tracking-[0.35em] text-ink/60">Render incoming</span>
+            <div className="absolute inset-x-0 top-0 h-16 animate-scan bg-gradient-to-b from-transparent via-signal/15 to-transparent" />
+          </div>
+        )}
       </motion.div>
       {/* HUD tags */}
       {[

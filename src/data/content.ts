@@ -27,6 +27,13 @@ export const profile = {
   },
 };
 
+// Hero portrait. Set video (mp4/webm) and poster once the generated render exists.
+// The video should play once: fade in, cross arms, smile, and hold on the last frame.
+export const portrait: { video: string | null; poster: string | null } = {
+  video: null,
+  poster: null,
+};
+
 export type Mission = {
   code: string;
   title: string;
