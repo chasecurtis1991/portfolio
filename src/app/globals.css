@@ -8,7 +8,7 @@
 
 html { scroll-behavior: smooth; }
 body { background: #f4f5f6; }
-::selection { background: #d42a2a; color: #fff; }
+::selection { background: #ff5a1f; color: #fff; }
 
 @layer components {
   /* angled corner panels */
@@ -66,8 +66,8 @@ body { background: #f4f5f6; }
   position: absolute; inset: 0;
   pointer-events: none;
 }
-.glitch::before { color: #d42a2a; animation: glitch-a 3.6s infinite steps(1); mix-blend-mode: multiply; clip-path: inset(100% 0 0 0); }
-.glitch::after { color: #0a6fb0; animation: glitch-b 3.1s infinite steps(1); mix-blend-mode: multiply; clip-path: inset(100% 0 0 0); }
+.glitch::before { color: #ff5a1f; animation: glitch-a 3.6s infinite steps(1); mix-blend-mode: multiply; clip-path: inset(100% 0 0 0); }
+.glitch::after { color: #0f766e; animation: glitch-b 3.1s infinite steps(1); mix-blend-mode: multiply; clip-path: inset(100% 0 0 0); }
 @keyframes shine {
   from { transform: translate3d(-50%, 0, 0); }
   to { transform: translate3d(0, 0, 0); }

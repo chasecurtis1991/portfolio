@@ -7,7 +7,7 @@ import { HudFrame } from "@/components/HudFrame";
 
 const GROUPS: { key: keyof typeof loadout; label: string; color: string }[] = [
   { key: "core", label: "Primary systems", color: "text-sky ring-sky/40 bg-sky/5" },
-  { key: "motion", label: "Motion & visuals", color: "text-signal ring-signal/40 bg-signal/5" },
+  { key: "motion", label: "Motion & visuals", color: "text-signal-deep ring-signal/40 bg-signal/5" },
   { key: "ops", label: "Ship & deploy", color: "text-ink ring-ink/30 bg-ink/5" },
 ];
 
@@ -20,7 +20,7 @@ function Radar() {
       <div className="absolute inset-[33%] rounded-full ring-1 ring-ink/10" />
       <div className="absolute inset-x-0 top-1/2 h-px bg-sky/15" />
       <div className="absolute inset-y-0 left-1/2 w-px bg-sky/15" />
-      <div className="absolute inset-0 animate-spin-slow rounded-full [animation-duration:6s] [background:conic-gradient(from_0deg,rgba(212,42,42,0.25),transparent_25%)]" />
+      <div className="absolute inset-0 animate-spin-slow rounded-full [animation-duration:6s] [background:conic-gradient(from_0deg,rgba(255,90,31,0.25),transparent_25%)]" />
       {all.map((s, i) => {
         const a = (i / all.length) * Math.PI * 2;
         const r = 30 + (i % 3) * 9;
@@ -55,7 +55,7 @@ export function Dossier() {
           <Reveal className="clip-panel relative soft-shadow bg-card/80 p-8 ring-1 ring-inset ring-ink/10 backdrop-blur md:p-10">
             <HudFrame />
             <div className="mb-6 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.3em] text-ink/60">
-              <span>Subject: {profile.name}</span><span className="text-signal">Clearance: open</span>
+              <span>Subject: {profile.name}</span><span className="text-signal-deep">Clearance: open</span>
             </div>
             {/* VERIFY: bio copy */}
             <div className="space-y-5 text-lg leading-relaxed text-ink/75">

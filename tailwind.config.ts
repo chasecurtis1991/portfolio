@@ -11,8 +11,8 @@ const config: Config = {
         card: "#ffffff",
         mist: "#e6e9ec",
         ink: "#14171a",
-        sky: { DEFAULT: "#0a6fb0", soft: "#cfe7f5" },
-        signal: { DEFAULT: "#d42a2a", deep: "#a81c1c", soft: "#fbe3e3" },
+        sky: { DEFAULT: "#0f766e", soft: "#ccefe9" },
+        signal: { DEFAULT: "#ff5a1f", deep: "#b93c0a", soft: "#ffe6db" },
       },
       fontFamily: {
         sans: ["var(--font-sans)"],

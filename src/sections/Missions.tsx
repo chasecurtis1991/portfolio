@@ -37,7 +37,7 @@ function MissionCard({ m, index }: { m: Mission; index: number }) {
               {String(index + 1).padStart(2, "0")}
             </span>
             <div className="font-mono text-[11px] uppercase tracking-[0.25em]">
-              <div className="text-signal">{m.code} · {m.year}</div>
+              <div className="text-signal-deep">{m.code} · {m.year}</div>
               <div className="mt-1 text-ink/60">{m.client}</div>
             </div>
           </div>
@@ -55,7 +55,7 @@ function MissionCard({ m, index }: { m: Mission; index: number }) {
               <span key={s} className="clip-tag bg-sky/10 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.2em] text-sky">{s}</span>
             ))}
           </div>
-          <a href={m.link} target="_blank" rel="noreferrer" className="mt-auto inline-flex w-fit items-center gap-2 pt-8 font-display text-sm font-bold uppercase tracking-[0.2em] text-signal transition hover:gap-4 hover:text-ink">
+          <a href={m.link} target="_blank" rel="noreferrer" className="mt-auto inline-flex w-fit items-center gap-2 pt-8 font-display text-sm font-bold uppercase tracking-[0.2em] text-signal-deep transition hover:gap-4 hover:text-ink">
             {m.linkLabel} <span aria-hidden>↗</span>
           </a>
         </div>

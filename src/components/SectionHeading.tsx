@@ -5,7 +5,7 @@ export function SectionHeading({ index, label, title, kicker }: { index: string;
   return (
     <div className="relative mb-14 md:mb-20">
       <Reveal className="flex items-center gap-4">
-        <span className="font-mono text-sm text-signal">{index}</span>
+        <span className="font-mono text-sm text-signal-deep">{index}</span>
         <span className="h-px w-16 bg-gradient-to-r from-signal to-transparent" />
         <span className="hud-label">{label}</span>
       </Reveal>

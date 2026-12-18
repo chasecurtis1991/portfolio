@@ -38,7 +38,7 @@ export function Nav({ ready }: { ready: boolean }) {
               {l.label}
             </a>
           ))}
-          <a href="#contact" className="clip-btn ml-2 bg-signal px-4 py-2.5 font-display text-xs font-bold uppercase tracking-[0.18em] text-white transition hover:bg-[#b51f1f]">
+          <a href="#contact" className="clip-btn ml-2 bg-signal px-4 py-2.5 font-display text-xs font-bold uppercase tracking-[0.18em] text-ink transition hover:bg-[#ff7a45]">
             Hire me
           </a>
         </nav>

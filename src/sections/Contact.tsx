@@ -36,10 +36,10 @@ export function Contact() {
 
   return (
     <section id="contact" className="relative overflow-hidden py-28 md:py-40">
-      <div aria-hidden className="pointer-events-none absolute left-1/2 top-1/3 size-[900px] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(212,42,42,0.08),transparent_60%)]" />
+      <div aria-hidden className="pointer-events-none absolute left-1/2 top-1/3 size-[900px] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(255,90,31,0.08),transparent_60%)]" />
       <div className="container relative">
         <Reveal className="flex items-center gap-4">
-          <span className="font-mono text-sm text-signal">04</span>
+          <span className="font-mono text-sm text-signal-deep">04</span>
           <span className="h-px w-16 bg-gradient-to-r from-signal to-transparent" />
           <span className="hud-label">Open channel</span>
         </Reveal>
@@ -60,7 +60,7 @@ export function Contact() {
                   <motion.div initial={{ scale: 0, rotate: -90 }} animate={{ scale: 1, rotate: 45 }} transition={{ type: "spring", stiffness: 200 }} className="size-16 bg-sky" />
                   <div className="mt-10 font-display text-3xl font-black uppercase text-ink">Transmission sent</div>
                   <p className="mt-3 font-mono text-sm text-ink/60">Signal received. I&apos;ll get back to you shortly.</p>
-                  <button onClick={() => setStatus("idle")} className="mt-8 font-mono text-xs uppercase tracking-[0.25em] text-sky hover:text-signal">Send another</button>
+                  <button onClick={() => setStatus("idle")} className="mt-8 font-mono text-xs uppercase tracking-[0.25em] text-sky hover:text-signal-deep">Send another</button>
                 </motion.div>
               ) : (
                 <motion.form key="form" onSubmit={submit} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-6">
@@ -73,7 +73,7 @@ export function Contact() {
                           key={it}
                           onClick={() => setIntent(it)}
                           aria-pressed={intent === it}
-                          className={`clip-tag px-4 py-2 font-mono text-[11px] uppercase tracking-[0.18em] transition ${intent === it ? "bg-signal text-white" : "bg-ink/5 text-ink/60 hover:text-ink"}`}
+                          className={`clip-tag px-4 py-2 font-mono text-[11px] uppercase tracking-[0.18em] transition ${intent === it ? "bg-signal text-ink" : "bg-ink/5 text-ink/60 hover:text-ink"}`}
                         >
                           {it}
                         </button>
@@ -95,7 +95,7 @@ export function Contact() {
                     <textarea required maxLength={4900} rows={5} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} className={`${field} resize-none`} placeholder="Tell me about the role or the project..." />
                   </label>
                   {status === "error" && (
-                    <p className="font-mono text-xs text-signal">
+                    <p className="font-mono text-xs text-signal-deep">
                       Signal lost. Try again, or email me directly at <a className="underline" href={`mailto:${profile.email}`}>{profile.email}</a>.
                     </p>
                   )}
@@ -104,7 +104,7 @@ export function Contact() {
                     disabled={status === "sending"}
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.97 }}
-                    className="clip-btn group relative w-full overflow-hidden bg-signal py-5 font-display text-base font-black uppercase tracking-[0.25em] text-white disabled:opacity-60"
+                    className="clip-btn group relative w-full overflow-hidden bg-signal py-5 font-display text-base font-black uppercase tracking-[0.25em] text-ink disabled:opacity-60"
                   >
                     <span aria-hidden className="shine-track [--shine:0.5]" />
                     <span className="relative">{status === "sending" ? "Transmitting..." : "Send transmission →"}</span>
@@ -130,7 +130,7 @@ export function Contact() {
                     <span className="hud-label block">{c.label}</span>
                     <span className="mt-2 block font-display text-lg font-bold text-ink transition group-hover:text-sky">{c.value}</span>
                   </span>
-                  <span aria-hidden className="text-2xl text-signal transition group-hover:translate-x-1 group-hover:-translate-y-1">↗</span>
+                  <span aria-hidden className="text-2xl text-signal-deep transition group-hover:translate-x-1 group-hover:-translate-y-1">↗</span>
                 </a>
               </Reveal>
             ))}
