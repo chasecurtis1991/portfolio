@@ -30,28 +30,90 @@ export function AlphaVideo({
     const video = videoRef.current;
     const canvas = canvasRef.current;
     if (!video || !canvas) return;
-    const ctx = canvas.getContext("2d", { willReadFrequently: true });
-    const buf = document.createElement("canvas");
-    buf.width = width;
-    buf.height = height * 2;
-    const bctx = buf.getContext("2d", { willReadFrequently: true });
-    if (!ctx || !bctx) return;
 
+    // GPU path: one shader samples colour (top half) and matte (bottom half) per pixel, so even
+    // 120fps playback costs almost nothing on the main thread.
+    const gl = canvas.getContext("webgl", { premultipliedAlpha: true, alpha: true, antialias: false });
+    let draw: () => void;
+    let cleanupGl = () => {};
+    if (gl) {
+      const sh = (type: number, src: string) => {
+        const o = gl.createShader(type)!;
+        gl.shaderSource(o, src);
+        gl.compileShader(o);
+        return o;
+      };
+      const prog = gl.createProgram()!;
+      gl.attachShader(prog, sh(gl.VERTEX_SHADER, "attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}"));
+      gl.attachShader(
+        prog,
+        sh(
+          gl.FRAGMENT_SHADER,
+          "precision mediump float;varying vec2 v;uniform sampler2D t;void main(){vec3 c=texture2D(t,vec2(v.x,v.y*.5)).rgb;float a=texture2D(t,vec2(v.x,.5+v.y*.5)).r;gl_FragColor=vec4(c*a,a);}",
+        ),
+      );
+      gl.linkProgram(prog);
+      gl.useProgram(prog);
+      const buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+      const loc = gl.getAttribLocation(prog, "p");
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+      const tex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.viewport(0, 0, width, height);
+      gl.clearColor(0, 0, 0, 0);
+      draw = () => {
+        if (video.readyState < 2) return;
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, video);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      };
+      cleanupGl = () => {
+        gl.deleteTexture(tex);
+        gl.deleteBuffer(buf);
+        gl.deleteProgram(prog);
+      };
+    } else {
+      // CPU fallback
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+      const off = document.createElement("canvas");
+      off.width = width;
+      off.height = height * 2;
+      const bctx = off.getContext("2d", { willReadFrequently: true });
+      if (!ctx || !bctx) return;
+      draw = () => {
+        if (video.readyState < 2) return;
+        bctx.drawImage(video, 0, 0, width, height * 2);
+        const color = bctx.getImageData(0, 0, width, height);
+        const matte = bctx.getImageData(0, height, width, height).data;
+        const px = color.data;
+        for (let i = 3; i < px.length; i += 4) px[i] = matte[i - 3];
+        ctx.putImageData(color, 0, 0);
+      };
+    }
+
+    // Draw on every decoded frame where supported (matches the video's own frame rate).
+    type RVFC = (cb: () => void) => number;
+    const rvfc = (video as HTMLVideoElement & { requestVideoFrameCallback?: RVFC }).requestVideoFrameCallback?.bind(video);
     let raf = 0;
-    const draw = () => {
-      if (video.readyState < 2) return;
-      bctx.drawImage(video, 0, 0, width, height * 2);
-      const color = bctx.getImageData(0, 0, width, height);
-      const matte = bctx.getImageData(0, height, width, height).data;
-      const px = color.data;
-      for (let i = 3; i < px.length; i += 4) px[i] = matte[i - 3];
-      ctx.putImageData(color, 0, 0);
-    };
+    let stopped = false;
     const loop = () => {
+      if (stopped) return;
       draw();
-      if (!video.paused && !video.ended) raf = requestAnimationFrame(loop);
+      if (video.paused || video.ended) return;
+      if (rvfc) rvfc(loop);
+      else raf = requestAnimationFrame(loop);
     };
-    const onPlay = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); };
+    const onPlay = () => {
+      cancelAnimationFrame(raf);
+      loop();
+    };
     const onReady = () => draw();
     video.addEventListener("play", onPlay);
     video.addEventListener("loadeddata", onReady);
@@ -59,11 +121,13 @@ export function AlphaVideo({
     video.addEventListener("ended", onReady);
     if (video.readyState >= 2) draw();
     return () => {
+      stopped = true;
       cancelAnimationFrame(raf);
       video.removeEventListener("play", onPlay);
       video.removeEventListener("loadeddata", onReady);
       video.removeEventListener("seeked", onReady);
       video.removeEventListener("ended", onReady);
+      cleanupGl();
     };
   }, [width, height]);
 

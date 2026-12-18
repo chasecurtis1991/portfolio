@@ -86,7 +86,7 @@ function Portrait({ ready }: { ready: boolean }) {
           initial={{ opacity: 0, x: -12 }}
           animate={ready ? { opacity: 1, x: 0 } : {}}
           transition={{ delay: tag.d, duration: 0.6 }}
-          className={`clip-tag absolute ${tag.c} bg-white/90 px-3 py-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.22em] backdrop-blur ${tag.red ? "text-signal" : "text-ink/70"} soft-shadow`}
+          className={`clip-tag absolute ${tag.c} border border-white/60 bg-white/40 px-3 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.22em] shadow-[inset_0_1px_0_rgba(255,255,255,0.7),0_8px_24px_rgba(20,23,26,0.12)] backdrop-blur-md backdrop-saturate-150 ${tag.red ? "text-signal" : "text-ink"}`}
         >
           {tag.t}
         </motion.span>
