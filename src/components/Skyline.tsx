@@ -1,123 +1,84 @@
 "use client";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 
-// Isometric rooftop skyline that sits behind the portrait. Original line-art, no copied assets.
-type Tower = { x: number; y: number; w: number; d: number; h: number; tone?: "signal" | "sky" };
+// Hexagonal tower field that frames the portrait. Each tower bobs on its own rhythm.
+// Original line-art, no copied assets.
+type Hex = { cx: number; base: number; r: number; h: number; tone?: "signal" | "sky"; dur: number; amp: number; delay: number };
 
-// Towers are placed by screen column (u = x - y) and depth (v = x + y) so they frame the figure
-// on both sides and leave the middle low.
-const T = (u: number, v: number, w: number, d: number, h: number, tone?: Tower["tone"]): Tower => ({
-  x: (u + v) / 2, y: (v - u) / 2, w, d, h, tone,
-});
+const RY = 0.5; // vertical squash for the isometric look
+const DEEP = 600; // towers extend far below the view so bobbing never shows a base
 
-const TOWERS: Tower[] = [
-  // back row
-  T(-190, -190, 34, 34, 330),
-  T(-120, -200, 30, 30, 260, "sky"),
-  T(120, -200, 30, 34, 300),
-  T(185, -185, 36, 32, 360, "sky"),
-  T(0, -210, 40, 40, 200),
-  // middle row
-  T(-215, -120, 40, 36, 230),
-  T(-150, -110, 36, 40, 170),
-  T(150, -115, 40, 36, 210),
-  T(215, -110, 34, 40, 150, "signal"),
-  // front row
-  T(-230, -40, 46, 40, 120),
-  T(-165, -30, 40, 44, 80),
-  T(160, -35, 44, 40, 110),
-  T(225, -30, 40, 44, 70),
+// Placed back-to-front (lower base = further back) and flanking the figure.
+const HEXES: Hex[] = [
+  { cx: 40, base: 300, r: 30, h: 230, dur: 6.5, amp: 14, delay: 0 },
+  { cx: 360, base: 290, r: 28, h: 260, tone: "sky", dur: 7.2, amp: 16, delay: 0.8 },
+  { cx: 95, base: 330, r: 26, h: 190, tone: "sky", dur: 5.8, amp: 12, delay: 1.6 },
+  { cx: 305, base: 325, r: 30, h: 210, dur: 6.9, amp: 18, delay: 0.4 },
+  { cx: 200, base: 320, r: 34, h: 150, dur: 8, amp: 10, delay: 1.1 },
+  { cx: 10, base: 380, r: 32, h: 170, dur: 7.6, amp: 15, delay: 2.1 },
+  { cx: 390, base: 375, r: 32, h: 180, dur: 6.2, amp: 13, delay: 1.4 },
+  { cx: 70, base: 420, r: 30, h: 120, dur: 5.4, amp: 11, delay: 0.2 },
+  { cx: 335, base: 425, r: 28, h: 130, dur: 7, amp: 17, delay: 2.4 },
+  { cx: 140, base: 460, r: 34, h: 90, dur: 6.4, amp: 12, delay: 0.9 },
+  { cx: 265, base: 470, r: 32, h: 100, tone: "sky", dur: 5.9, amp: 14, delay: 1.9 },
+  { cx: 30, base: 500, r: 36, h: 70, dur: 7.4, amp: 10, delay: 0.6 },
+  { cx: 380, base: 505, r: 34, h: 60, tone: "signal", dur: 6.6, amp: 12, delay: 2.7 },
 ];
 
-const OX = 200, OY = 520;
-const iso = (x: number, y: number, z: number): [number, number] => [OX + (x - y) * 0.87, OY + (x + y) * 0.5 - z];
-const pts = (p: [number, number][]) => p.map((q) => q.join(",")).join(" ");
-const center = (t: Tower) => iso(t.x + t.w / 2, t.y + t.d / 2, t.h);
+const TONES = {
+  base: { top: "#ffffff", faces: ["#e9edf1", "#dfe4e9", "#d2d8de"] },
+  sky: { top: "#f1f8fc", faces: ["#d6e8f4", "#bfdbee", "#a5cbe5"] },
+  signal: { top: "#ef5a5a", faces: ["#de3434", "#c92727", "#a91e1e"] },
+};
 
-export function Skyline({ ready }: { ready: boolean }) {
-  const order = [...TOWERS].sort((a, b) => a.x + a.y - (b.x + b.y));
-  const hops = [TOWERS[10], TOWERS[5], TOWERS[0], TOWERS[1], TOWERS[2], TOWERS[3], TOWERS[7], TOWERS[8]].map(center);
-  // arc between rooftops, like a jump
-  const route =
-    `M${hops[0].join(",")}` +
-    hops.slice(1).map((p, i) => {
-      const a = hops[i];
-      const cx = (a[0] + p[0]) / 2, cy = Math.min(a[1], p[1]) - (Math.abs(p[0] - a[0]) > 150 ? 90 : 40);
-      return ` Q${cx},${cy} ${p.join(",")}`;
-    }).join("");
+const pts = (p: [number, number][]) => p.map((q) => q.map((n) => n.toFixed(1)).join(",")).join(" ");
+
+function Prism({ hex, index, ready, still }: { hex: Hex; index: number; ready: boolean; still: boolean }) {
+  const { cx, base, r, h } = hex;
+  const topY = base - h;
+  const v = (i: number, y: number): [number, number] => {
+    const a = (Math.PI / 3) * i; // flat-top hexagon
+    return [cx + r * Math.cos(a), y + r * RY * Math.sin(a)];
+  };
+  const top = [0, 1, 2, 3, 4, 5].map((i) => v(i, topY));
+  // the three faces that point toward the viewer (between vertices 0-1, 1-2, 2-3)
+  const faces = [0, 1, 2].map((i) => [v(i, topY), v(i + 1, topY), v(i + 1, topY + DEEP), v(i, topY + DEEP)]);
+  const tone = TONES[hex.tone ?? "base"];
+  // horizontal "floor" lines on the front faces
+  const floors = hex.tone ? [] : Array.from({ length: 10 }, (_, k) => topY + 18 + k * 22);
 
   return (
-    <svg aria-hidden viewBox="0 0 400 533" preserveAspectRatio="xMidYMax slice" className="absolute inset-0 h-full w-full">
-      <defs>
-        <linearGradient id="sky-fade" x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0" stopColor="white" stopOpacity="0.15" />
-          <stop offset="0.35" stopColor="white" stopOpacity="1" />
-        </linearGradient>
-        <mask id="sky-mask"><rect width="400" height="533" fill="url(#sky-fade)" /></mask>
-      </defs>
-      <g mask="url(#sky-mask)">
-        {order.map((t, i) => {
-          const { x, y, w, d, h } = t;
-          const top = [iso(x, y, h), iso(x + w, y, h), iso(x + w, y + d, h), iso(x, y + d, h)];
-          const left = [iso(x, y + d, h), iso(x + w, y + d, h), iso(x + w, y + d, 0), iso(x, y + d, 0)];
-          const right = [iso(x + w, y, h), iso(x + w, y + d, h), iso(x + w, y + d, 0), iso(x + w, y, 0)];
-          const f = t.tone === "signal" ? ["#e04a4a", "#d42a2a", "#a91e1e"] : t.tone === "sky" ? ["#eef6fb", "#cfe3f1", "#a9cbe3"] : ["#ffffff", "#eef1f4", "#dde2e7"];
-          // window lines on the lit face
-          const rows = Math.floor(h / 22);
-          return (
-            <motion.g
-              key={i}
-              initial={{ opacity: 0, y: 80 }}
-              animate={ready ? { opacity: 1, y: 0 } : {}}
-              transition={{ delay: 0.3 + i * 0.05, duration: 1, ease: [0.16, 1, 0.3, 1] }}
-            >
-              <polygon points={pts(left)} fill={f[1]} stroke="rgba(20,23,26,0.10)" strokeWidth="0.6" />
-              <polygon points={pts(right)} fill={f[2]} stroke="rgba(20,23,26,0.10)" strokeWidth="0.6" />
-              {!t.tone &&
-                Array.from({ length: rows }, (_, r) => {
-                  const z = h - 14 - r * 22;
-                  const a = iso(x + 4, y + d, z), b = iso(x + w - 4, y + d, z);
-                  return <line key={r} x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke="rgba(20,23,26,0.07)" strokeWidth="0.8" />;
-                })}
-              <polygon points={pts(top)} fill={f[0]} stroke="rgba(20,23,26,0.12)" strokeWidth="0.6" />
-            </motion.g>
-          );
-        })}
-      </g>
-      <motion.path
-        id="skyline-route"
-        d={route}
-        fill="none"
-        stroke="#d42a2a"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeDasharray="6 5"
-        initial={{ pathLength: 0, opacity: 0 }}
-        animate={ready ? { pathLength: 1, opacity: 0.9 } : {}}
-        transition={{ delay: 1.2, duration: 2.2, ease: "easeInOut" }}
-      />
-      {hops.map((p, i) => (
-        <motion.circle
-          key={i}
-          cx={p[0]}
-          cy={p[1]}
-          r="3"
-          fill="#fff"
-          stroke="#d42a2a"
-          strokeWidth="1.5"
-          initial={{ scale: 0 }}
-          animate={ready ? { scale: 1 } : {}}
-          transition={{ delay: 1.2 + i * 0.3, duration: 0.4 }}
-        />
+    <motion.g
+      initial={{ opacity: 0, y: 120 }}
+      animate={ready ? { opacity: 1, y: still ? 0 : [0, -hex.amp, 0] } : {}}
+      transition={{
+        opacity: { delay: 0.3 + index * 0.06, duration: 0.8 },
+        y: still
+          ? { delay: 0.3 + index * 0.06, duration: 1, ease: [0.16, 1, 0.3, 1] }
+          : { delay: 1.2 + hex.delay, duration: hex.dur, repeat: Infinity, ease: "easeInOut" },
+      }}
+    >
+      {faces.map((f, i) => (
+        <polygon key={i} points={pts(f)} fill={tone.faces[i]} stroke="rgba(20,23,26,0.08)" strokeWidth="0.6" />
       ))}
-      {ready && (
-        <g>
-          <rect x="-4" y="-4" width="8" height="8" fill="#d42a2a" transform="rotate(45)" />
-          <animateMotion dur="6s" repeatCount="indefinite" begin="3.4s" rotate="0">
-            <mpath href="#skyline-route" />
-          </animateMotion>
-        </g>
-      )}
+      {floors.map((y, k) => {
+        const a = v(1, y), b = v(2, y), c = v(0, y), d = v(3, y);
+        return (
+          <polyline key={k} points={pts([c, a, b, d])} fill="none" stroke="rgba(20,23,26,0.06)" strokeWidth="0.8" />
+        );
+      })}
+      <polygon points={pts(top)} fill={tone.top} stroke="rgba(20,23,26,0.12)" strokeWidth="0.6" />
+    </motion.g>
+  );
+}
+
+export function Skyline({ ready }: { ready: boolean }) {
+  const still = useReducedMotion() ?? false;
+  return (
+    <svg aria-hidden viewBox="0 0 400 533" preserveAspectRatio="xMidYMax slice" className="absolute inset-0 h-full w-full overflow-visible">
+      {HEXES.map((hex, i) => (
+        <Prism key={i} hex={hex} index={i} ready={ready} still={still} />
+      ))}
     </svg>
   );
 }

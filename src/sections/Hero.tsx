@@ -38,13 +38,13 @@ function Portrait({ ready }: { ready: boolean }) {
   const ease = [0.16, 1, 0.3, 1] as const;
   return (
     <div className="relative mx-auto aspect-[3/4] w-full max-w-[460px]">
-      {/* bright slab behind the figure */}
+      {/* hex tower field behind the figure, feathered into the page */}
       <motion.div
         aria-hidden
-        initial={{ clipPath: "inset(100% 0 0 0)" }}
-        animate={ready ? { clipPath: "inset(0% 0 0 0)" } : {}}
-        transition={{ delay: 0.4, duration: 1.1, ease }}
-        className="clip-panel soft-shadow absolute inset-x-[8%] bottom-0 top-[6%] bg-white"
+        initial={{ opacity: 0 }}
+        animate={ready ? { opacity: 1 } : {}}
+        transition={{ delay: 0.3, duration: 1.2 }}
+        className="absolute inset-x-[-14%] bottom-0 top-[-4%] [mask-image:radial-gradient(ellipse_58%_56%_at_50%_42%,black_45%,transparent_100%)]"
       >
         <Skyline ready={ready} />
       </motion.div>
@@ -53,7 +53,7 @@ function Portrait({ ready }: { ready: boolean }) {
         initial={{ opacity: 0, y: 40 }}
         animate={ready ? { opacity: 1, y: 0 } : {}}
         transition={{ delay: 0.75, duration: 1.2, ease }}
-        className="absolute inset-x-[8%] bottom-0 top-[6%] flex items-end justify-center overflow-hidden"
+        className="absolute inset-x-[8%] bottom-0 top-[6%] flex items-end justify-center overflow-hidden [mask-image:linear-gradient(to_bottom,black_80%,transparent)]"
       >
         {portrait.video && !reduced ? (
           <AlphaVideo
