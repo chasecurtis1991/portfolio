@@ -7,13 +7,12 @@ const config: Config = {
     container: { center: true, padding: { DEFAULT: "1.25rem", md: "2.5rem" } },
     extend: {
       colors: {
-        void: "#04060b",
-        hull: "#0a0f18",
-        plate: "#101826",
-        holo: { DEFAULT: "#3ee6ff", dim: "#1b6f80" },
-        ember: { DEFAULT: "#ff8a1f", dim: "#7a3d08" },
-        runner: "#ff2e43",
-        frost: "#e9f3f7",
+        paper: "#f4f5f6",
+        card: "#ffffff",
+        mist: "#e6e9ec",
+        ink: "#14171a",
+        sky: { DEFAULT: "#0a6fb0", soft: "#cfe7f5" },
+        signal: { DEFAULT: "#d42a2a", soft: "#fbe3e3" },
       },
       fontFamily: {
         sans: ["var(--font-sans)"],

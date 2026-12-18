@@ -29,11 +29,11 @@ export function HireBeacon() {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 40, scale: 0.9 }}
           transition={{ type: "spring", stiffness: 300, damping: 24 }}
-          className="clip-btn fixed bottom-5 right-5 z-50 flex items-center gap-3 bg-ember px-5 py-3.5 font-display text-xs font-bold uppercase tracking-[0.2em] text-void shadow-[0_0_50px_-6px_#ff8a1f] md:bottom-8 md:right-8"
+          className="clip-btn fixed bottom-5 right-5 z-50 flex items-center gap-3 bg-signal px-5 py-3.5 font-display text-xs font-bold uppercase tracking-[0.2em] text-white md:bottom-8 md:right-8"
         >
           <span className="relative flex size-2.5">
-            <span className="absolute inset-0 animate-pulse-ring rounded-full bg-void" />
-            <span className="relative size-2.5 rounded-full bg-void" />
+            <span className="absolute inset-0 animate-pulse-ring rounded-full bg-paper" />
+            <span className="relative size-2.5 rounded-full bg-paper" />
           </span>
           Hire Chase
         </motion.a>

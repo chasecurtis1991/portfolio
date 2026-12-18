@@ -2,7 +2,7 @@
 import { motion, useMotionValue, useSpring } from "framer-motion";
 import { useEffect, useState } from "react";
 
-/** Targeting-reticle cursor for mouse users. Locks on (expands, turns ember) over links and buttons. */
+/** Targeting-reticle cursor for mouse users. Locks on (expands, turns signal) over links and buttons. */
 export function Reticle() {
   const x = useMotionValue(-100), y = useMotionValue(-100);
   const sx = useSpring(x, { stiffness: 600, damping: 40 }), sy = useSpring(y, { stiffness: 600, damping: 40 });
@@ -26,7 +26,7 @@ export function Reticle() {
   if (!enabled) return null;
   return (
     <>
-      <motion.div aria-hidden className="pointer-events-none fixed left-0 top-0 z-[90] size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-holo" style={{ x, y }} />
+      <motion.div aria-hidden className="pointer-events-none fixed left-0 top-0 z-[90] size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-signal" style={{ x, y }} />
       <motion.div
         aria-hidden
         className="pointer-events-none fixed left-0 top-0 z-[90] -translate-x-1/2 -translate-y-1/2"
@@ -35,7 +35,7 @@ export function Reticle() {
         transition={{ type: "spring", stiffness: 400, damping: 25 }}
       >
         {(["left-0 top-0 border-l border-t", "right-0 top-0 border-r border-t", "left-0 bottom-0 border-l border-b", "right-0 bottom-0 border-r border-b"] as const).map((c) => (
-          <span key={c} className={`absolute size-2.5 ${c} ${lock ? "border-ember" : "border-holo"} transition-colors`} />
+          <span key={c} className={`absolute size-2.5 ${c} ${lock ? "border-signal" : "border-ink/70"} transition-colors`} />
         ))}
       </motion.div>
     </>

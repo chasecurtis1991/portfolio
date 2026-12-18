@@ -19,12 +19,12 @@ export const metadata: Metadata = {
   },
 };
 
-export const viewport: Viewport = { themeColor: "#04060b" };
+export const viewport: Viewport = { themeColor: "#f4f5f6" };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <body className={twMerge(sans.variable, display.variable, mono.variable, "bg-void font-sans text-frost antialiased")}>
+      <body className={twMerge(sans.variable, display.variable, mono.variable, "bg-paper font-sans text-ink antialiased")}>
         {children}
         <Analytics />
       </body>

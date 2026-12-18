@@ -26,41 +26,41 @@ function MissionCard({ m, index }: { m: Mission; index: number }) {
         onPointerMove={onMove}
         onPointerLeave={reset}
         style={{ rotateX: srx, rotateY: sry, transformStyle: "preserve-3d" }}
-        className="clip-panel group relative grid gap-6 bg-hull/90 p-6 ring-1 ring-inset ring-holo/15 backdrop-blur-sm md:p-8 lg:grid-cols-[1fr_1.15fr] lg:gap-10 lg:p-10"
+        className="clip-panel group relative soft-shadow grid gap-6 bg-card/90 p-6 ring-1 ring-inset ring-ink/10 backdrop-blur-sm md:p-8 lg:grid-cols-[1fr_1.15fr] lg:gap-10 lg:p-10"
       >
-        <HudFrame className="opacity-0 transition-opacity duration-500 group-hover:opacity-100" color="border-ember" />
-        <motion.div aria-hidden style={{ left: glareX }} className="pointer-events-none absolute -top-1/2 h-[200%] w-40 -translate-x-1/2 rotate-12 bg-gradient-to-r from-transparent via-holo/10 to-transparent" />
+        <HudFrame className="opacity-0 transition-opacity duration-500 group-hover:opacity-100" color="border-signal" />
+        <motion.div aria-hidden style={{ left: glareX }} className="pointer-events-none absolute -top-1/2 h-[200%] w-40 -translate-x-1/2 rotate-12 bg-gradient-to-r from-transparent via-sky/10 to-transparent" />
 
         <div className="relative flex flex-col" style={{ transform: "translateZ(40px)" }}>
           <div className="flex items-center gap-4">
-            <span className="font-display text-6xl font-black leading-none text-transparent [-webkit-text-stroke:1px_rgba(62,230,255,0.5)] md:text-7xl">
+            <span className="font-display text-6xl font-black leading-none text-transparent [-webkit-text-stroke:1px_rgba(20,23,26,0.35)] md:text-7xl">
               {String(index + 1).padStart(2, "0")}
             </span>
             <div className="font-mono text-[11px] uppercase tracking-[0.25em]">
-              <div className="text-ember">{m.code} · {m.year}</div>
-              <div className="mt-1 text-frost/50">{m.client}</div>
+              <div className="text-signal">{m.code} · {m.year}</div>
+              <div className="mt-1 text-ink/60">{m.client}</div>
             </div>
           </div>
-          <h3 className="mt-6 font-display text-3xl font-bold uppercase text-frost md:text-4xl">{m.title}</h3>
-          <p className="mt-4 text-frost/65">{m.summary}</p>
+          <h3 className="mt-6 font-display text-3xl font-bold uppercase text-ink md:text-4xl">{m.title}</h3>
+          <p className="mt-4 text-ink/65">{m.summary}</p>
           <ul className="mt-6 space-y-2.5">
             {m.objectives.map((o) => (
-              <li key={o} className="flex items-start gap-3 text-sm text-frost/80">
-                <span className="mt-1.5 size-1.5 shrink-0 rotate-45 bg-holo" />{o}
+              <li key={o} className="flex items-start gap-3 text-sm text-ink/80">
+                <span className="mt-1.5 size-1.5 shrink-0 rotate-45 bg-sky" />{o}
               </li>
             ))}
           </ul>
           <div className="mt-6 flex flex-wrap gap-2">
             {m.stack.map((s) => (
-              <span key={s} className="clip-tag bg-holo/10 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.2em] text-holo">{s}</span>
+              <span key={s} className="clip-tag bg-sky/10 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.2em] text-sky">{s}</span>
             ))}
           </div>
-          <a href={m.link} target="_blank" rel="noreferrer" className="mt-auto inline-flex w-fit items-center gap-2 pt-8 font-display text-sm font-bold uppercase tracking-[0.2em] text-ember transition hover:gap-4 hover:text-frost">
+          <a href={m.link} target="_blank" rel="noreferrer" className="mt-auto inline-flex w-fit items-center gap-2 pt-8 font-display text-sm font-bold uppercase tracking-[0.2em] text-signal transition hover:gap-4 hover:text-ink">
             {m.linkLabel} <span aria-hidden>↗</span>
           </a>
         </div>
 
-        <div className="clip-panel relative overflow-hidden bg-void ring-1 ring-holo/20" style={{ transform: "translateZ(20px)" }}>
+        <div className="clip-panel relative soft-shadow overflow-hidden bg-paper ring-1 ring-ink/10" style={{ transform: "translateZ(20px)" }}>
           <Image
             src={m.image}
             alt={`${m.title} screenshot`}
@@ -68,8 +68,8 @@ function MissionCard({ m, index }: { m: Mission; index: number }) {
             sizes="(min-width: 1100px) 40vw, 90vw"
           />
           <div className="scanlines pointer-events-none absolute inset-0" />
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-10 animate-scan bg-gradient-to-b from-transparent via-holo/25 to-transparent" />
-          <div className="absolute left-3 top-3 font-mono text-[9px] uppercase tracking-[0.3em] text-holo/80">Visual feed · {m.code}</div>
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-10 animate-scan bg-gradient-to-b from-transparent via-sky/25 to-transparent" />
+          <div className="absolute left-3 top-3 font-mono text-[9px] uppercase tracking-[0.3em] text-sky/80">Visual feed · {m.code}</div>
         </div>
       </motion.article>
     </div>
@@ -112,9 +112,9 @@ export function Missions() {
             ))}
           </motion.div>
           <div className="container mt-10 flex items-center gap-4">
-            <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-frost/40">Progress</span>
-            <div className="h-px flex-1 bg-frost/10"><motion.div style={{ width: bar }} className="h-full bg-ember shadow-[0_0_10px_#ff8a1f]" /></div>
-            <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-frost/40">{missions.length} logs</span>
+            <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-ink/60">Progress</span>
+            <div className="h-px flex-1 bg-ink/10"><motion.div style={{ width: bar }} className="h-full bg-signal" /></div>
+            <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-ink/60">{missions.length} logs</span>
           </div>
         </div>
       </div>

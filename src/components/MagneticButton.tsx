@@ -22,8 +22,8 @@ export function MagneticButton({
   const reset = () => { x.set(0); y.set(0); };
 
   const styles: Record<Variant, string> = {
-    primary: "bg-ember text-void hover:bg-[#ffa04a] shadow-[0_0_40px_-8px_#ff8a1f]",
-    ghost: "bg-holo/5 text-holo ring-1 ring-inset ring-holo/40 hover:bg-holo/15",
+    primary: "bg-signal text-white hover:bg-[#b51f1f]",
+    ghost: "bg-sky/5 text-sky ring-1 ring-inset ring-sky/40 hover:bg-sky/15",
   };
 
   return (

@@ -1,7 +1,7 @@
 import { twMerge } from "tailwind-merge";
 
 /** Corner brackets that frame any block like a targeting HUD. */
-export function HudFrame({ className, color = "border-holo/70" }: { className?: string; color?: string }) {
+export function HudFrame({ className, color = "border-signal" }: { className?: string; color?: string }) {
   const base = twMerge("absolute size-4", color);
   return (
     <div aria-hidden className={twMerge("pointer-events-none absolute inset-0", className)}>
