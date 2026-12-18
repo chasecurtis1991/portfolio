@@ -48,7 +48,7 @@ export function MagneticButton({
   }, [ghost]);
   const label = {
     hidden: { opacity: 0, scale: 0.94, filter: "blur(4px)" },
-    shown: { opacity: 1, scale: 1, filter: "blur(0px)", transition: { delay: revealDelay + 0.95, duration: 0.45, ease: [0.16, 1, 0.3, 1] } },
+    shown: { opacity: 1, scale: 1, filter: "blur(0px)", transition: { delay: revealDelay + 0.55, duration: 0.45, ease: [0.16, 1, 0.3, 1] } },
   };
 
   return (
@@ -83,13 +83,14 @@ export function MagneticButton({
   );
 }
 
-const CH = 12; // chamfer size, matches .clip-btn
-const ARM = 10; // straight arm length on each side of a chamfer
+const ARM = 14; // length of each arm of a corner bracket
+const SW = 1.5; // bracket stroke: a touch heavier than the 1px frame, lighter than before
 const EASE = [0.65, 0, 0.35, 1] as const;
 
 /**
- * Outline-button frame that builds itself: the two chamfered corners are drawn at the centre,
- * then travel diagonally apart to the button's corners, unveiling the frame between them.
+ * Outline-button frame that builds itself: two square corner brackets (bottom-left, top-right) are
+ * drawn at the centre, then travel diagonally apart to the button's corners, unveiling the frame
+ * between them. The chamfered top-left and bottom-right corners stay hollow (frame line only).
  */
 function GhostFrame({
   size, animate, trigger, delay,
@@ -101,14 +102,15 @@ function GhostFrame({
 }) {
   if (!size) return null;
   const { w, h } = size;
-  const box = CH + ARM; // corner piece footprint
+  const box = ARM; // corner piece footprint
   const dx = Math.max(0, w / 2 - box), dy = Math.max(0, h / 2 - box);
-  const draw = { duration: 0.32, delay, ease: "easeOut" as const };
-  const travel = { duration: 0.6, delay: delay + 0.3, ease: EASE };
+  const draw = { duration: 0.25, delay, ease: "easeOut" as const };
+  const travel = { duration: 0.45, delay: delay + 0.2, ease: EASE };
   const anim = (hidden: object, shown: object) =>
     animate ? { initial: "hidden", ...trigger, variants: { hidden, shown } } : {};
-  const tl = `M1 ${box} V${CH} L${CH} 1 H${box}`;
-  const br = `M${w - 1} ${h - box} V${h - CH} L${w - CH} ${h - 1} H${w - box}`;
+  const o = SW / 2;
+  const bl = `M${o} ${h - box} V${h - o} H${box}`;
+  const tr = `M${w - box} ${o} H${w - o} V${box}`;
   return (
     <>
       {/* frame, revealed by an inset that shrinks in step with the corners */}
@@ -122,18 +124,18 @@ function GhostFrame({
       >
         <span className="clip-btn absolute inset-0 bg-sky/5 ring-1 ring-inset ring-sky/40 transition-colors group-hover:bg-sky/15" />
       </motion.span>
-      {/* the two chamfered corners */}
+      {/* the two square corner brackets */}
       <svg aria-hidden className="pointer-events-none absolute inset-0 overflow-visible" width={w} height={h} viewBox={`0 0 ${w} ${h}`}>
         {[
-          { d: tl, x: dx, y: dy },
-          { d: br, x: -dx, y: -dy },
+          { d: bl, x: dx, y: -dy },
+          { d: tr, x: -dx, y: dy },
         ].map((c, i) => (
           <motion.path
             key={i}
             d={c.d}
             fill="none"
             stroke="currentColor"
-            strokeWidth={2}
+            strokeWidth={SW}
             strokeLinecap="square"
             {...anim(
               { pathLength: 0, x: c.x, y: c.y, opacity: 0 },

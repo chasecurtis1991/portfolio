@@ -163,7 +163,7 @@ export function Hero({ ready }: { ready: boolean }) {
 
           <motion.div {...stagger(4)} className="mt-10 flex flex-wrap gap-4">
             <MagneticButton href="#contact">Open a channel <span aria-hidden>→</span></MagneticButton>
-            <MagneticButton href="#missions" variant="ghost" play={ready} revealDelay={0.95}>View missions</MagneticButton>
+            <MagneticButton href="#missions" variant="ghost" play={ready} revealDelay={0.83}>View missions</MagneticButton>
           </motion.div>
         </motion.div>
 
