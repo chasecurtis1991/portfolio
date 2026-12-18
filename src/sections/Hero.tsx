@@ -2,6 +2,8 @@
 import Image from "next/image";
 import { motion, useMotionValue, useScroll, useSpring, useTransform } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
+import { Skyline } from "@/components/Skyline";
+import { AlphaVideo } from "@/components/AlphaVideo";
 import { portrait, profile } from "@/data/content";
 import { MagneticButton } from "@/components/MagneticButton";
 
@@ -28,7 +30,7 @@ function RoleCycler() {
 
 /**
  * Full-figure portrait on a bright slab. The figure rises in behind a mask, a red edge stripe
- * slices down, and HUD tags pin to it. Swap /chase-portrait.webp for the final image.
+ * slices down, and HUD tags pin to it. The figure is a transparent stacked-alpha video (AlphaVideo).
  */
 function Portrait({ ready }: { ready: boolean }) {
   const [reduced, setReduced] = useState(false);
@@ -44,18 +46,8 @@ function Portrait({ ready }: { ready: boolean }) {
         transition={{ delay: 0.4, duration: 1.1, ease }}
         className="clip-panel soft-shadow absolute inset-x-[8%] bottom-0 top-[6%] bg-white"
       >
-        <div className="grid-floor absolute inset-0 opacity-60" />
-        <div className="absolute inset-y-0 right-0 w-2 bg-signal" />
-        <div className="absolute bottom-[18%] left-0 h-px w-full bg-ink/10" />
+        <Skyline ready={ready} />
       </motion.div>
-      {/* sweeping red slash */}
-      <motion.div
-        aria-hidden
-        initial={{ scaleX: 0, rotate: -18 }}
-        animate={ready ? { scaleX: 1, rotate: -18 } : {}}
-        transition={{ delay: 1.1, duration: 0.8, ease }}
-        className="absolute left-[-10%] top-[90%] h-3 w-[120%] origin-left bg-signal/90"
-      />
       {/* the figure: plays once (fade in, arms cross, smile) and holds the last frame */}
       <motion.div
         initial={{ opacity: 0, y: 40 }}
@@ -64,22 +56,17 @@ function Portrait({ ready }: { ready: boolean }) {
         className="absolute inset-x-[8%] bottom-0 top-[6%] flex items-end justify-center overflow-hidden"
       >
         {portrait.video && !reduced ? (
-          ready && (
-            <video
-              poster={portrait.poster ?? undefined}
-              autoPlay
-              muted
-              playsInline
-              preload="auto"
-              aria-label="Chase Curtis"
-              className="h-full w-full object-cover object-top mix-blend-multiply"
-            >
-              {portrait.webm && <source src={portrait.webm} type="video/webm" />}
-              <source src={portrait.video} type="video/mp4" />
-            </video>
-          )
+          <AlphaVideo
+            src={portrait.video}
+            webm={portrait.webm ?? undefined}
+            width={portrait.width}
+            height={portrait.height}
+            play={ready}
+            label="Chase Curtis"
+            className="h-full w-full object-cover object-top"
+          />
         ) : portrait.end || portrait.poster ? (
-          <Image src={(portrait.end ?? portrait.poster) as string} alt="Chase Curtis" fill priority className="object-cover object-top mix-blend-multiply" sizes="460px" />
+          <Image src={(portrait.end ?? portrait.poster) as string} alt="Chase Curtis" fill priority className="object-cover object-top" sizes="460px" />
         ) : (
           <div aria-hidden className="relative grid h-full w-full place-items-center">
             <span className="font-display text-[9rem] font-semibold leading-none text-ink/[0.06]">CC</span>

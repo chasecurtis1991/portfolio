@@ -30,11 +30,14 @@ export const profile = {
 // Hero portrait. Set video (mp4/webm) and poster once the generated render exists.
 // The video should play once: fade in, cross arms, smile, and hold on the last frame.
 // Generated with ElevenLabs from Chase's reference photos (not a real photo).
-export const portrait: { video: string | null; webm: string | null; poster: string | null; end: string | null } = {
-  video: "/chase-intro.mp4",
-  webm: "/chase-intro.webm",
-  poster: "/chase-intro-start.jpg",
-  end: "/chase-intro-end.jpg",
+export const portrait: { video: string | null; webm: string | null; width: number; height: number; poster: string | null; end: string | null } = {
+  // stacked-alpha MP4: colour on top, matte underneath (see AlphaVideo)
+  video: "/chase-intro-alpha.mp4",
+  webm: "/chase-intro-alpha.webm",
+  width: 1080,
+  height: 1432,
+  poster: "/chase-intro-start.webp",
+  end: "/chase-intro-end.webp",
 };
 
 export type Mission = {
