@@ -1,107 +1,156 @@
 "use client";
+import { motion, useMotionValue, useScroll, useSpring, useTransform } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import { profile } from "@/data/content";
+import { MagneticButton } from "@/components/MagneticButton";
+import { HudFrame } from "@/components/HudFrame";
 
-import memojiImage from '@/assets/images/memoji-computer.png';
-import ArrowDown from '@/assets/icons/arrow-down.svg';
-import Image from "next/image";
-import grainImage from '@/assets/images/grain.jpg';
-import StarIcon from '@/assets/icons/star.svg'
-import SparkleIcon from '@/assets/icons/sparkle.svg'
-import {HeroOrbit} from "@/components/HeroOrbit";
-import { scrollToSection } from '@/utils/scrollUtils';
-import React from "react";
+function RoleCycler() {
+  const [i, setI] = useState(0);
+  const [text, setText] = useState("");
+  useEffect(() => {
+    const word = profile.roles[i];
+    let n = 0, dir = 1;
+    const id = setInterval(() => {
+      n += dir;
+      setText(word.slice(0, n));
+      if (n === word.length) { dir = 0; setTimeout(() => (dir = -1), 1600); }
+      if (n === 0 && dir === -1) { clearInterval(id); setI((p) => (p + 1) % profile.roles.length); }
+    }, 55);
+    return () => clearInterval(id);
+  }, [i]);
+  return (
+    <span className="font-mono text-holo text-glow">
+      {text}<span className="ml-0.5 inline-block h-[1em] w-[0.55em] translate-y-[0.15em] animate-flicker bg-ember" />
+    </span>
+  );
+}
 
-export const HeroSection = () => {
-    const handleExploreClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
-        e.preventDefault();
-        scrollToSection('projects');
-    };
+function HoloCore() {
+  return (
+    <div aria-hidden className="relative aspect-square w-full max-w-[520px]">
+      <div className="absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(62,230,255,0.18),transparent_62%)]" />
+      <svg viewBox="0 0 400 400" className="absolute inset-0 h-full w-full animate-spin-slow">
+        <circle cx="200" cy="200" r="190" fill="none" stroke="rgba(62,230,255,0.35)" strokeWidth="1" strokeDasharray="2 10" />
+        <circle cx="200" cy="200" r="165" fill="none" stroke="rgba(62,230,255,0.55)" strokeWidth="2" strokeDasharray="120 40 20 40" />
+        {Array.from({ length: 36 }).map((_, k) => (
+          <line key={k} x1="200" y1="14" x2="200" y2={k % 3 === 0 ? 30 : 22} stroke="rgba(62,230,255,0.5)" transform={`rotate(${k * 10} 200 200)`} />
+        ))}
+      </svg>
+      <svg viewBox="0 0 400 400" className="absolute inset-0 h-full w-full animate-spin-slower">
+        <circle cx="200" cy="200" r="135" fill="none" stroke="rgba(255,138,31,0.7)" strokeWidth="3" strokeDasharray="60 200" />
+        <circle cx="200" cy="200" r="120" fill="none" stroke="rgba(62,230,255,0.25)" strokeWidth="1" />
+        <polygon points="200,92 293,146 293,254 200,308 107,254 107,146" fill="none" stroke="rgba(62,230,255,0.4)" strokeWidth="1" />
+      </svg>
+      <div className="absolute inset-0 grid place-items-center">
+        <motion.div
+          animate={{ y: [0, -10, 0] }}
+          transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
+          className="clip-panel relative grid size-40 place-items-center bg-hull/80 ring-1 ring-holo/40 backdrop-blur md:size-48"
+        >
+          <HudFrame />
+          <span className="font-display text-6xl font-black text-holo text-glow md:text-7xl">CC</span>
+          <span className="absolute bottom-3 font-mono text-[9px] tracking-[0.35em] text-ember">ID VERIFIED</span>
+          <div className="scanlines absolute inset-0" />
+          <div className="absolute inset-x-0 top-0 h-6 animate-scan bg-gradient-to-b from-holo/0 via-holo/30 to-holo/0" />
+        </motion.div>
+      </div>
+    </div>
+  );
+}
 
-    const handleConnectClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
-        e.preventDefault();
-        scrollToSection('contact');
-    };
+export function Hero({ ready }: { ready: boolean }) {
+  const ref = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
+  const contentY = useTransform(scrollYProgress, [0, 1], [0, 220]);
+  const contentOpacity = useTransform(scrollYProgress, [0, 0.7], [1, 0]);
+  const floorTilt = useTransform(scrollYProgress, [0, 1], [62, 80]);
 
-    return (
-        <div className={"py-32 md:py-48 lg:py-60 relative z-0 overflow-x-clip"}>
-            <div
-                className={"absolute inset-0 [mask-image:linear-gradient(to_bottom,transparent,black_10%,black_70%,transparent)]"}>
-                <div className={"absolute inset-0 -z-30 opacity-5"} style={{
-                    backgroundImage: `url(${grainImage.src})`
-                }}></div>
-                <div className={"size-[620px] hero-ring"}></div>
-                <div className={"size-[820px] hero-ring"}></div>
-                <div className={"size-[1020px] hero-ring"}></div>
-                <div id={"home"} className={"size-[1220px] hero-ring"}></div>
-                <HeroOrbit size={430} rotation={-14} shouldOrbit orbitDuration={"30s"} shouldSpin spinDuration={"3s"}>
-                    <SparkleIcon className={"size-8 text-emerald-300/20"}/>
-                </HeroOrbit>
-                <HeroOrbit size={440} rotation={79} shouldOrbit orbitDuration={"32s"} shouldSpin spinDuration={"3s"}>
-                    <SparkleIcon className={"size-5 text-emerald-300/20"}/>
-                </HeroOrbit>
-                <HeroOrbit size={520} rotation={-41} shouldOrbit orbitDuration={"34s"}>
-                    <div className={"size-2 bg-emerald-300/20 rounded-full"}></div>
-                </HeroOrbit>
-                <HeroOrbit size={530} rotation={178} shouldOrbit orbitDuration={"36s"} shouldSpin spinDuration={"3s"}>
-                    <SparkleIcon className={"size-10 text-emerald-300/20"}/>
-                </HeroOrbit>
-                <HeroOrbit size={550} rotation={20} shouldOrbit orbitDuration={"38s"} shouldSpin spinDuration={"6s"}>
-                    <StarIcon className={"size-12 text-emerald-300"}/>
-                </HeroOrbit>
-                <HeroOrbit size={590} rotation={98} shouldOrbit orbitDuration={"40s"} shouldSpin spinDuration={"6s"}>
-                    <StarIcon className={"size-8 text-emerald-300"}/>
-                </HeroOrbit>
-                <HeroOrbit size={650} rotation={-5} shouldOrbit orbitDuration={"42s"}>
-                    <div className={"size-3 bg-emerald-300/20 rounded-full"}></div>
-                </HeroOrbit>
-                <HeroOrbit size={710} rotation={144} shouldOrbit orbitDuration={"44s"} shouldSpin spinDuration={"3s"}>
-                    <SparkleIcon className={"size-14 text-emerald-300/20"}/>
-                </HeroOrbit>
-                <HeroOrbit size={720} rotation={85} shouldOrbit orbitDuration={"46s"}>
-                    <div className={"size-3 bg-emerald-300/20 rounded-full"}></div>
-                </HeroOrbit>
-                <HeroOrbit size={800} rotation={-72} shouldOrbit orbitDuration={"48s"} shouldSpin spinDuration={"6s"}>
-                    <StarIcon className={"size-28 text-emerald-300"}/>
-                </HeroOrbit>
-            </div>
-            <div className="container">
-                <div className="flex flex-col items-center">
-                    <Image src={memojiImage} className={"size-[100px] -mb-4"} alt={"Person peeking from behind laptop"} priority/>
-                    <div
-                        className={"bg-gray-950 border border-gray-800 px-4 py-1.5 inline-flex items-center gap-4 rounded-lg"}
-                        role="status"
-                        aria-label="Availability status">
-                        <div className={"bg-green-500 size-2.5 rounded-full relative"} aria-hidden="true">
-                            <div className={"bg-green-500 absolute inset-0 rounded-full animate-ping-large"} aria-hidden="true"></div>
-                        </div>
-                        <div className={"text-sm font-medium"}>Available for new projects</div>
-                    </div>
-                </div>
-                <div className={"max-w-lg mx-auto"}>
-                    <h1 className={"font-serif text-3xl text-center mt-8 track md:text-5xl"}>Building Exceptional User
-                        Experiences</h1>
-                    <p className={"mt-4 text-center text-white/60 md:text-lg"}>I specialize in transforming designs into
-                        functional, high-performing web applications.
-                        Let&lsquo;s discuss your next project.</p>
-                </div>
-                <div className={"flex flex-col md:flex-row justify-center items-center mt-8 gap-4"}>
-                    <a href={"#projects"} onClick={handleExploreClick} className={"z-10"} aria-label="Explore my work">
-                        <button
-                            className={"inline-flex items-center gap-2 border border-white/15 px-6 h-12 rounded-xl hover:scale-105 transition duration-300"}
-                            aria-label="View projects">
-                            <span className={"font-semibold"}>Explore My Work</span>
-                            <ArrowDown className={"size-4"} aria-hidden="true"/>
-                        </button>
-                    </a>
-                    <a href={"#contact"} onClick={handleConnectClick} className={"z-10"} aria-label="Contact me">
-                        <button
-                            className={"inline-flex items-center gap-2 border border-white bg-white text-gray-900 h-12 px-6 rounded-xl hover:scale-105 transition duration-300"}
-                            aria-label="Send a message">
-                            <span role="img" aria-label="Waving hand">👋</span>
-                            <span className={"font-semibold"}>Let&lsquo;s Connect</span>
-                        </button>
-                    </a>
-                </div>
-            </div>
-        </div>
-    );
-};
+  const mx = useMotionValue(0), my = useMotionValue(0);
+  const smx = useSpring(mx, { stiffness: 60, damping: 20 }), smy = useSpring(my, { stiffness: 60, damping: 20 });
+  const coreX = useTransform(smx, (v) => v * -30), coreY = useTransform(smy, (v) => v * -30);
+  const textX = useTransform(smx, (v) => v * 12), textY = useTransform(smy, (v) => v * 12);
+
+  useEffect(() => {
+    const on = (e: PointerEvent) => { mx.set(e.clientX / window.innerWidth - 0.5); my.set(e.clientY / window.innerHeight - 0.5); };
+    window.addEventListener("pointermove", on);
+    return () => window.removeEventListener("pointermove", on);
+  }, [mx, my]);
+
+  const stagger = (i: number) => ({
+    initial: { opacity: 0, y: 30, filter: "blur(10px)" },
+    animate: ready ? { opacity: 1, y: 0, filter: "blur(0px)" } : {},
+    transition: { delay: 0.35 + i * 0.12, duration: 0.9, ease: [0.16, 1, 0.3, 1] as const },
+  });
+
+  return (
+    <section id="top" ref={ref} className="relative flex min-h-[100svh] items-center overflow-hidden pt-24">
+      {/* perspective grid floor */}
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[55%] [perspective:600px]">
+        <motion.div style={{ rotateX: floorTilt }} className="grid-floor absolute inset-x-[-50%] bottom-[-10%] h-[160%] origin-bottom [mask-image:linear-gradient(to_top,black,transparent_75%)]" />
+      </div>
+      {/* runner stripe */}
+      <motion.div
+        aria-hidden
+        initial={{ scaleX: 0 }}
+        animate={ready ? { scaleX: 1 } : {}}
+        transition={{ delay: 0.2, duration: 1.1, ease: [0.7, 0, 0.2, 1] }}
+        className="absolute left-0 top-[12%] md:top-[20%] h-[3px] w-[38%] origin-left -skew-y-6 bg-runner shadow-[0_0_24px_#ff2e43]"
+      />
+
+      <div className="container relative grid items-center gap-12 lg:grid-cols-[1.25fr_1fr]">
+        <motion.div style={{ y: contentY, opacity: contentOpacity, x: textX, translateY: textY }}>
+          <motion.div {...stagger(0)} className="mb-8 flex flex-wrap items-center gap-3">
+            <span className="clip-tag flex items-center gap-2 bg-holo/10 px-4 py-1.5 font-mono text-[11px] uppercase tracking-[0.25em] text-holo ring-1 ring-inset ring-holo/30">
+              <span className="relative flex size-2">
+                <span className="absolute inset-0 animate-pulse-ring rounded-full bg-emerald-400" />
+                <span className="relative size-2 rounded-full bg-emerald-400" />
+              </span>
+              {profile.available ? "Available for hire" : "Currently deployed"}
+            </span>
+            <span className="font-mono text-[11px] uppercase tracking-[0.25em] text-frost/40">Dossier // 2026</span>
+          </motion.div>
+
+          <motion.h1 {...stagger(1)} className="font-display font-black uppercase leading-[0.85] tracking-tight">
+            <span className="glitch block text-[17vw] text-frost sm:text-[15vw] lg:text-[8.5rem]" data-text="Chase">Chase</span>
+            <span className="glitch block bg-gradient-to-r from-holo via-frost to-ember bg-clip-text text-[17vw] text-transparent sm:text-[15vw] lg:text-[8.5rem]" data-text="Curtis">Curtis</span>
+          </motion.h1>
+
+          <motion.p {...stagger(2)} className="mt-6 h-8 text-xl md:text-2xl">
+            <span className="text-frost/50">&gt; </span><RoleCycler />
+          </motion.p>
+
+          <motion.p {...stagger(3)} className="mt-6 max-w-xl text-lg text-frost/70 md:text-xl">
+            <strong className="font-semibold text-frost">{profile.tagline}</strong> {profile.pitch}
+          </motion.p>
+
+          <motion.div {...stagger(4)} className="mt-10 flex flex-wrap gap-4">
+            <MagneticButton href="#contact">Open a channel <span aria-hidden>→</span></MagneticButton>
+            <MagneticButton href="#missions" variant="ghost">View missions</MagneticButton>
+          </motion.div>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, scale: 0.6, rotate: -30 }}
+          animate={ready ? { opacity: 1, scale: 1, rotate: 0 } : {}}
+          transition={{ delay: 0.6, duration: 1.4, ease: [0.16, 1, 0.3, 1] }}
+          style={{ x: coreX, y: coreY }}
+          className="mx-auto hidden w-full justify-center md:flex"
+        >
+          <HoloCore />
+        </motion.div>
+      </div>
+
+      <motion.a
+        href="#missions"
+        initial={{ opacity: 0 }}
+        animate={ready ? { opacity: 1 } : {}}
+        transition={{ delay: 1.6 }}
+        className="absolute bottom-6 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 font-mono text-[10px] uppercase tracking-[0.3em] text-frost/40"
+      >
+        Scroll to brief
+        <motion.span animate={{ y: [0, 8, 0] }} transition={{ repeat: Infinity, duration: 1.6 }} className="block h-8 w-px bg-gradient-to-b from-holo to-transparent" />
+      </motion.a>
+    </section>
+  );
+}

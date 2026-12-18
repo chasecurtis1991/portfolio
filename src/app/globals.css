@@ -2,18 +2,69 @@
 @tailwind components;
 @tailwind utilities;
 
-@layer base {
-    .nav-item {
-        @apply px-4 py-1.5 rounded-full text-white/70 text-sm font-semibold hover:bg-white/10 hover:text-white transition duration-300;
-    }
-
-    .hero-ring {
-        @apply absolute inset-0 border-2 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border-emerald-300/5 shadow-[0_0_80px_inset] shadow-emerald-300/5;
-    }
+:root {
+  --cut: 18px;
 }
 
-@layer utilities {
-    .container {
-        @apply lg:max-w-5xl;
-    }
+html { scroll-behavior: smooth; }
+body { background: #04060b; }
+::selection { background: #3ee6ff; color: #04060b; }
+
+@layer components {
+  /* angled corner panels */
+  .clip-panel {
+    clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+  }
+  .clip-btn {
+    clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+  }
+  .clip-tag {
+    clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  }
+  .hud-label {
+    @apply font-mono text-[11px] uppercase tracking-[0.28em] text-holo/80;
+  }
+  .grid-floor {
+    background-image:
+      linear-gradient(rgba(62, 230, 255, 0.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(62, 230, 255, 0.07) 1px, transparent 1px);
+    background-size: 64px 64px;
+  }
+  .scanlines {
+    background: repeating-linear-gradient(to bottom, rgba(255,255,255,0.025) 0 1px, transparent 1px 3px);
+  }
+  .text-glow { text-shadow: 0 0 18px rgba(62, 230, 255, 0.55); }
+  .text-ember-glow { text-shadow: 0 0 18px rgba(255, 138, 31, 0.55); }
+}
+
+/* glitch headline */
+.glitch { position: relative; }
+.glitch::before, .glitch::after {
+  content: attr(data-text);
+  position: absolute; inset: 0;
+  pointer-events: none;
+}
+.glitch::before { color: #ff2e43; transform: translate(2px, 0); clip-path: inset(0 0 0 0); animation: glitch-a 3.2s infinite steps(1); mix-blend-mode: screen; }
+.glitch::after { color: #3ee6ff; transform: translate(-2px, 0); clip-path: inset(0 0 0 0); animation: glitch-b 2.7s infinite steps(1); mix-blend-mode: screen; }
+@keyframes glitch-a {
+  0%, 88%, 100% { clip-path: inset(100% 0 0 0); }
+  89% { clip-path: inset(10% 0 70% 0); transform: translate(-6px, 0); }
+  92% { clip-path: inset(55% 0 20% 0); transform: translate(5px, 0); }
+  95% { clip-path: inset(30% 0 50% 0); transform: translate(-3px, 0); }
+}
+@keyframes glitch-b {
+  0%, 84%, 100% { clip-path: inset(100% 0 0 0); }
+  85% { clip-path: inset(65% 0 10% 0); transform: translate(6px, 0); }
+  90% { clip-path: inset(5% 0 80% 0); transform: translate(-5px, 0); }
+  94% { clip-path: inset(40% 0 35% 0); transform: translate(3px, 0); }
+}
+
+@media (pointer: fine) {
+  .has-reticle, .has-reticle a, .has-reticle button { cursor: none; }
+  .has-reticle input, .has-reticle textarea { cursor: text; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+  .glitch::before, .glitch::after { display: none; }
 }

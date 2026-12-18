@@ -1,89 +1,47 @@
 import type { Config } from "tailwindcss";
 
 const config: Config = {
-  content: [
-    "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
-    "./src/sections/**/*.{js,ts,jsx,tsx,mdx}",
-    "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
-    "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
-  ],
+  content: ["./src/**/*.{ts,tsx}"],
   theme: {
-    screens: {
-      sm: "375px",
-      md: "768px",
-      lg: "1200px",
-    },
-    container: {
-      center: true,
-      padding: {
-        DEFAULT: "1rem",
-        md: "2rem",
-      },
-    },
+    screens: { sm: "480px", md: "768px", lg: "1100px", xl: "1400px" },
+    container: { center: true, padding: { DEFAULT: "1.25rem", md: "2.5rem" } },
     extend: {
+      colors: {
+        void: "#04060b",
+        hull: "#0a0f18",
+        plate: "#101826",
+        holo: { DEFAULT: "#3ee6ff", dim: "#1b6f80" },
+        ember: { DEFAULT: "#ff8a1f", dim: "#7a3d08" },
+        runner: "#ff2e43",
+        frost: "#e9f3f7",
+      },
       fontFamily: {
         sans: ["var(--font-sans)"],
-        serif: ["var(--font-serif)"],
-      },
-      animation: {
-        'ping-large': 'ping-large 1s ease-in-out infinite',
-        'move-left': 'move-left 1s linear infinite',
-        'move-right': 'move-right 1s linear infinite',
-        'shimmer': 'shimmer 8s linear infinite',
-        'shimmer-bg': 'shimmer-bg 8s linear infinite',
-        'glow-x': 'glow-x 3s infinite',
-        'glow-y': 'glow-y 3s infinite'
+        display: ["var(--font-display)"],
+        mono: ["var(--font-mono)"],
       },
       keyframes: {
-        'ping-large': {
-          '75%, 100%': {
-            transform: 'scale(3)',
-            opacity: '0',
-          }
+        "scan": { "0%": { transform: "translateY(-100%)" }, "100%": { transform: "translateY(100vh)" } },
+        "marquee": { "0%": { transform: "translateX(0)" }, "100%": { transform: "translateX(-50%)" } },
+        "pulse-ring": { "0%": { transform: "scale(1)", opacity: "0.8" }, "100%": { transform: "scale(2.6)", opacity: "0" } },
+        "flicker": {
+          "0%, 100%": { opacity: "1" }, "41%": { opacity: "1" }, "42%": { opacity: "0.4" },
+          "43%": { opacity: "1" }, "77%": { opacity: "1" }, "78%": { opacity: "0.6" }, "79%": { opacity: "1" },
         },
-        'move-left': {
-          '0%': {
-            transform: 'translateX(0%)',
-          },
-          '100%': {
-            transform: 'translateX(-50%)',
-          }
-        },
-        'move-right': {
-          '0%': {
-            transform: 'translateX(-50%)',
-          },
-          '100%': {
-            transform: 'translateX(0%)',
-          }
-        },
-        'glow-x': {
-          '0%, 100%': { 'background-position': '200% 50%' },
-          '50%': { 'background-position': '0% 50%' }
-        },
-        'glow-y': {
-          '0%, 100%': { 'background-position': '50% 200%' },
-          '50%': { 'background-position': '50% 0%' }
-        },
-        shimmer: {
-          '0%': {
-            'transform': 'translateX(-100%) translateY(-100%)',
-          },
-          '100%': {
-            'transform': 'translateX(100%) translateY(100%)',
-          },
-        },
-        'shimmer-bg': {
-          '0%': {
-            'transform': 'translate(0%, 0%)',
-          },
-          '100%': {
-            'transform': 'translate(-66.67%, -66.67%)',
-          },
-        }
-      }
+        "spin-slow": { to: { transform: "rotate(360deg)" } },
+        "sweep": { "0%": { transform: "translateX(-120%) skewX(-20deg)" }, "100%": { transform: "translateX(220%) skewX(-20deg)" } },
+      },
+      animation: {
+        scan: "scan 7s linear infinite",
+        marquee: "marquee 40s linear infinite",
+        "pulse-ring": "pulse-ring 1.8s cubic-bezier(0.2,0.6,0.4,1) infinite",
+        flicker: "flicker 5s linear infinite",
+        "spin-slow": "spin-slow 40s linear infinite",
+        "spin-slower": "spin-slow 90s linear infinite reverse",
+        sweep: "sweep 3.5s ease-in-out infinite",
+      },
     },
   },
-  plugins: [require("@tailwindcss/typography")],
+  plugins: [],
 };
 export default config;
