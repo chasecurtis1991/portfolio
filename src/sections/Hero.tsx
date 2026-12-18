@@ -179,7 +179,7 @@ export function Hero({ ready }: { ready: boolean }) {
         initial={{ opacity: 0 }}
         animate={ready ? { opacity: 1 } : {}}
         transition={{ delay: 1.6 }}
-        className="absolute bottom-6 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 font-mono text-[10px] uppercase tracking-[0.3em] text-ink/60"
+        className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 flex-col md:flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.3em] text-ink/60"
       >
         Scroll to brief
         <motion.span animate={{ y: [0, 8, 0] }} transition={{ repeat: Infinity, duration: 1.6 }} className="block h-8 w-px bg-gradient-to-b from-sky to-transparent" />
