@@ -1,0 +1,13 @@
+/**
+ * "Velocity badge" logo: a forward-leaning red badge with the CC monogram cut in white
+ * (glyphs outlined from Chakra Petch 700, so it renders identically everywhere).
+ */
+export function LogoMark({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 104 60" aria-hidden className={className}>
+      <polygon points="16,0 104,0 88,60 0,60" fill="#d42a2a" />
+      <polygon points="96,0 104,0 88,60 80,60" fill="#14171a" />
+      <path transform="translate(24 42) skewX(-12)" fill="#fff" d="M1.87 -3.91V-19.89L5.78 -23.8H17.408L21.25 -19.958000000000002V-16.32H16.626V-18.258000000000003L15.028 -19.856H8.228L6.494000000000001 -18.122V-5.678000000000001L8.228 -3.9440000000000004H15.028L16.626 -5.542000000000001V-7.48H21.25V-3.842L17.408 0.0H5.78ZM24.140000000000004 -3.91V-19.89L28.050000000000004 -23.8H39.678000000000004L43.52 -19.958000000000002V-16.32H38.896V-18.258000000000003L37.298 -19.856H30.498000000000005L28.764000000000003 -18.122V-5.678000000000001L30.498000000000005 -3.9440000000000004H37.298L38.896 -5.542000000000001V-7.48H43.52V-3.842L39.678000000000004 0.0H28.050000000000004Z" />
+    </svg>
+  );
+}

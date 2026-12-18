@@ -1,7 +1,7 @@
 "use client";
 import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
-import { profile } from "@/data/content";
+import { LogoMark } from "@/components/Logo";
 
 const LINKS = [
   { href: "#missions", label: "Missions" },
@@ -25,9 +25,12 @@ export function Nav({ ready }: { ready: boolean }) {
       className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${scrolled ? "border-b border-sky/10 bg-paper/70 backdrop-blur-md" : ""}`}
     >
       <div className="container flex h-16 items-center justify-between md:h-20">
-        <a href="#top" className="group flex items-center gap-3">
-          <span className="clip-tag grid h-8 w-11 place-items-center bg-sky font-display text-sm font-black text-white transition group-hover:bg-signal">CC</span>
-          <span className="hidden font-mono text-xs tracking-[0.3em] text-ink/70 sm:block">{profile.callsign}</span>
+        <a href="#top" aria-label="Chase Curtis, back to top" className="group flex items-center gap-3">
+          <LogoMark className="h-7 w-auto transition-transform duration-300 group-hover:translate-x-0.5 md:h-8" />
+          <span className="flex flex-col leading-none">
+            <span className="font-display text-[13px] font-semibold uppercase tracking-[0.3em] text-ink">Chase Curtis</span>
+            <span className="mt-1.5 hidden font-mono text-[9px] uppercase tracking-[0.3em] text-ink/55 sm:block">Frontend Engineer</span>
+          </span>
         </a>
         <nav className="flex items-center gap-1 md:gap-2">
           {LINKS.map((l) => (
