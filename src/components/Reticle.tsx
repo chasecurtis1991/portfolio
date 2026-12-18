@@ -1,14 +1,16 @@
 "use client";
-import { motion, useMotionValue } from "framer-motion";
+import { motion, useMotionValue, useSpring } from "framer-motion";
 import { useEffect, useState } from "react";
 
 /**
- * Single-piece "dart" cursor for mouse users: an angular arrowhead with a notched tail and a
- * signal-red spine. The tip is the hotspot. Over links and buttons it grows and flips to white with a red edge;
- * pressing snaps it smaller.
+ * "Halo ring" cursor for mouse users: a red dot sits exactly on the pointer (the hotspot) and a thin
+ * ring trails it on a spring. Over links and buttons the ring swells into a see-through halo and the
+ * dot fades so the label stays readable; pressing tightens the ring.
  */
 export function Reticle() {
   const x = useMotionValue(-100), y = useMotionValue(-100);
+  const rx = useSpring(x, { stiffness: 420, damping: 32, mass: 0.6 });
+  const ry = useSpring(y, { stiffness: 420, damping: 32, mass: 0.6 });
   const [lock, setLock] = useState(false);
   const [down, setDown] = useState(false);
   const [enabled, setEnabled] = useState(false);
@@ -36,26 +38,34 @@ export function Reticle() {
   }, [x, y]);
 
   if (!enabled) return null;
+  const size = lock ? 64 : 26;
   return (
-    <motion.div aria-hidden className="pointer-events-none fixed left-0 top-0 z-[90]" style={{ x, y }}>
-      <motion.svg
-        width="26"
-        height="30"
-        viewBox="0 0 26 30"
-        className="-ml-[2px] -mt-[2px] origin-top-left overflow-visible drop-shadow-[0_2px_4px_rgba(20,23,26,0.25)]"
-        animate={{ scale: down ? 0.82 : lock ? 1.3 : 1, rotate: lock ? -8 : 0 }}
-        transition={{ type: "spring", stiffness: 500, damping: 26 }}
-      >
-        {/* arrowhead with a notched tail: one closed shape */}
-        <motion.path
-          d="M2 2 L23 13.5 L13.6 15.6 L18.4 27.4 L14.2 28.6 L10 17.2 L3.4 23 Z"
-          animate={{ fill: lock ? "#ffffff" : "#14171a", stroke: lock ? "#d42a2a" : "#ffffff" }}
-          strokeWidth="1.4"
-          strokeLinejoin="round"
+    <>
+      {/* trailing ring */}
+      <motion.div aria-hidden className="pointer-events-none fixed left-0 top-0 z-[90]" style={{ x: rx, y: ry }}>
+        <motion.div
+          className="rounded-full border-[1.5px]"
+          style={{ x: "-50%", y: "-50%" }}
+          animate={{
+            width: size,
+            height: size,
+            scale: down ? 0.8 : 1,
+            borderColor: lock ? "rgba(255,255,255,0.95)" : "rgba(20,23,26,0.85)",
+            backgroundColor: lock ? "rgba(255,255,255,0.16)" : "rgba(255,255,255,0)",
+            boxShadow: lock ? "0 4px 18px rgba(20,23,26,0.18)" : "0 0 0 rgba(0,0,0,0)",
+          }}
+          transition={{ type: "spring", stiffness: 380, damping: 28 }}
         />
-        {/* signal spine */}
-        <motion.path d="M4.6 6 L17.5 13.2" animate={{ stroke: "#d42a2a" }} strokeWidth="1.6" strokeLinecap="round" />
-      </motion.svg>
-    </motion.div>
+      </motion.div>
+      {/* exact-position dot */}
+      <motion.div aria-hidden className="pointer-events-none fixed left-0 top-0 z-[91]" style={{ x, y }}>
+        <motion.div
+          className="h-[5px] w-[5px] rounded-full bg-signal"
+          style={{ x: "-50%", y: "-50%" }}
+          animate={{ scale: lock ? 0 : down ? 1.4 : 1, opacity: lock ? 0 : 1 }}
+          transition={{ type: "spring", stiffness: 600, damping: 30 }}
+        />
+      </motion.div>
+    </>
   );
 }
