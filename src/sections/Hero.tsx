@@ -44,7 +44,7 @@ function Portrait({ ready }: { ready: boolean }) {
         initial={{ opacity: 0 }}
         animate={ready ? { opacity: 1 } : {}}
         transition={{ delay: 0.3, duration: 1.2 }}
-        className="absolute inset-x-[-14%] bottom-0 top-[-4%] [mask-image:radial-gradient(ellipse_58%_56%_at_50%_42%,black_45%,transparent_100%)]"
+        className="absolute inset-x-[-14%] bottom-0 top-[-4%] [mask-image:radial-gradient(ellipse_50%_50%_at_50%_50%,black_62%,transparent_100%)]"
       >
         <Skyline ready={ready} />
       </motion.div>

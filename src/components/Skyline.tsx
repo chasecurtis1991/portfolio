@@ -1,84 +1,141 @@
 "use client";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
+import { useEffect, useMemo, useRef } from "react";
 
-// Hexagonal tower field that frames the portrait. Each tower bobs on its own rhythm.
-// Original line-art, no copied assets.
-type Hex = { cx: number; base: number; r: number; h: number; tone?: "signal" | "sky"; dur: number; amp: number; delay: number };
+/**
+ * Dense field of rigid hexagonal columns packed edge to edge. Each column idles on its own
+ * slow bob, and columns near the cursor rise in a smooth, liquid-feeling wave that follows it.
+ * Original line-art, no copied assets.
+ */
+const R = 26; // hex radius (flat-top)
+const RY = 0.62; // vertical squash for the isometric look
+const DEEP = 700; // columns run far below the view so lifting never shows a base
+const VW = 400, VH = 533;
 
-const RY = 0.5; // vertical squash for the isometric look
-const DEEP = 600; // towers extend far below the view so bobbing never shows a base
+type Col = { cx: number; cy: number; h: number; tone: "base" | "sky" | "signal"; phase: number; speed: number };
 
-// Placed back-to-front (lower base = further back) and flanking the figure.
-const HEXES: Hex[] = [
-  { cx: 40, base: 300, r: 30, h: 230, dur: 6.5, amp: 14, delay: 0 },
-  { cx: 360, base: 290, r: 28, h: 260, tone: "sky", dur: 7.2, amp: 16, delay: 0.8 },
-  { cx: 95, base: 330, r: 26, h: 190, tone: "sky", dur: 5.8, amp: 12, delay: 1.6 },
-  { cx: 305, base: 325, r: 30, h: 210, dur: 6.9, amp: 18, delay: 0.4 },
-  { cx: 200, base: 320, r: 34, h: 150, dur: 8, amp: 10, delay: 1.1 },
-  { cx: 10, base: 380, r: 32, h: 170, dur: 7.6, amp: 15, delay: 2.1 },
-  { cx: 390, base: 375, r: 32, h: 180, dur: 6.2, amp: 13, delay: 1.4 },
-  { cx: 70, base: 420, r: 30, h: 120, dur: 5.4, amp: 11, delay: 0.2 },
-  { cx: 335, base: 425, r: 28, h: 130, dur: 7, amp: 17, delay: 2.4 },
-  { cx: 140, base: 460, r: 34, h: 90, dur: 6.4, amp: 12, delay: 0.9 },
-  { cx: 265, base: 470, r: 32, h: 100, tone: "sky", dur: 5.9, amp: 14, delay: 1.9 },
-  { cx: 30, base: 500, r: 36, h: 70, dur: 7.4, amp: 10, delay: 0.6 },
-  { cx: 380, base: 505, r: 34, h: 60, tone: "signal", dur: 6.6, amp: 12, delay: 2.7 },
-];
+// small deterministic PRNG so server and client agree
+function rng(seed: number) {
+  return () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+}
+
+function buildGrid(): Col[] {
+  const rand = rng(42);
+  const cols: Col[] = [];
+  const dx = R * 1.5, dy = Math.sqrt(3) * R * RY;
+  for (let c = -1; c * dx < VW + R; c++) {
+    for (let r = -1; r < 60; r++) {
+      const cx = c * dx;
+      const cy = r * dy + (c % 2 ? dy / 2 : 0);
+      if (cy > VH + 60) break;
+      // a mostly even honeycomb; a little taller toward the sides so the figure sits in a valley
+      const edge = Math.min(1, Math.abs(cx - VW / 2) / (VW / 2));
+      const h = 26 + edge * 26 + rand() * 22;
+      const t = rand();
+      const tone = t > 0.95 ? "signal" : t > 0.8 ? "sky" : "base";
+      cols.push({ cx, cy, h, tone, phase: rand() * Math.PI * 2, speed: 0.35 + rand() * 0.5 });
+    }
+  }
+  return cols.sort((a, b) => a.cy - b.cy); // back to front
+}
 
 const TONES = {
-  base: { top: "#ffffff", faces: ["#e9edf1", "#dfe4e9", "#d2d8de"] },
-  sky: { top: "#f1f8fc", faces: ["#d6e8f4", "#bfdbee", "#a5cbe5"] },
+  base: { top: "#ffffff", faces: ["#e6eaef", "#d9dfe5", "#c9d0d8"] },
+  sky: { top: "#f1f8fc", faces: ["#d8e9f5", "#c2dcef", "#a8cce6"] },
   signal: { top: "#ef5a5a", faces: ["#de3434", "#c92727", "#a91e1e"] },
 };
 
-const pts = (p: [number, number][]) => p.map((q) => q.map((n) => n.toFixed(1)).join(",")).join(" ");
+const f1 = (n: number) => n.toFixed(1);
 
-function Prism({ hex, index, ready, still }: { hex: Hex; index: number; ready: boolean; still: boolean }) {
-  const { cx, base, r, h } = hex;
-  const topY = base - h;
-  const v = (i: number, y: number): [number, number] => {
-    const a = (Math.PI / 3) * i; // flat-top hexagon
-    return [cx + r * Math.cos(a), y + r * RY * Math.sin(a)];
+function hexPath(col: Col) {
+  const topY = col.cy - col.h;
+  const v = (i: number, y: number) => {
+    const a = (Math.PI / 3) * i;
+    return [col.cx + R * Math.cos(a), y + R * RY * Math.sin(a)] as const;
   };
-  const top = [0, 1, 2, 3, 4, 5].map((i) => v(i, topY));
-  // the three faces that point toward the viewer (between vertices 0-1, 1-2, 2-3)
-  const faces = [0, 1, 2].map((i) => [v(i, topY), v(i + 1, topY), v(i + 1, topY + DEEP), v(i, topY + DEEP)]);
-  const tone = TONES[hex.tone ?? "base"];
-  // horizontal "floor" lines on the front faces
-  const floors = hex.tone ? [] : Array.from({ length: 10 }, (_, k) => topY + 18 + k * 22);
-
-  return (
-    <motion.g
-      initial={{ opacity: 0, y: 120 }}
-      animate={ready ? { opacity: 1, y: still ? 0 : [0, -hex.amp, 0] } : {}}
-      transition={{
-        opacity: { delay: 0.3 + index * 0.06, duration: 0.8 },
-        y: still
-          ? { delay: 0.3 + index * 0.06, duration: 1, ease: [0.16, 1, 0.3, 1] }
-          : { delay: 1.2 + hex.delay, duration: hex.dur, repeat: Infinity, ease: "easeInOut" },
-      }}
-    >
-      {faces.map((f, i) => (
-        <polygon key={i} points={pts(f)} fill={tone.faces[i]} stroke="rgba(20,23,26,0.08)" strokeWidth="0.6" />
-      ))}
-      {floors.map((y, k) => {
-        const a = v(1, y), b = v(2, y), c = v(0, y), d = v(3, y);
-        return (
-          <polyline key={k} points={pts([c, a, b, d])} fill="none" stroke="rgba(20,23,26,0.06)" strokeWidth="0.8" />
-        );
-      })}
-      <polygon points={pts(top)} fill={tone.top} stroke="rgba(20,23,26,0.12)" strokeWidth="0.6" />
-    </motion.g>
-  );
+  const poly = (p: (readonly [number, number])[]) => p.map(([x, y]) => `${f1(x)},${f1(y)}`).join(" ");
+  const top = poly([0, 1, 2, 3, 4, 5].map((i) => v(i, topY)));
+  const faces = [0, 1, 2].map((i) => poly([v(i, topY), v(i + 1, topY), v(i + 1, topY + DEEP), v(i, topY + DEEP)]));
+  return { top, faces };
 }
 
 export function Skyline({ ready }: { ready: boolean }) {
-  const still = useReducedMotion() ?? false;
+  const cols = useMemo(buildGrid, []);
+  const shapes = useMemo(() => cols.map(hexPath), [cols]);
+  const svgRef = useRef<SVGSVGElement>(null);
+  const groups = useRef<(SVGGElement | null)[]>([]);
+
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg) return;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (still) return;
+
+    // pointer in SVG coordinates, eased toward the real pointer for a liquid feel
+    const target = { x: -999, y: -999, on: 0 };
+    const cur = { x: -999, y: -999, on: 0 };
+    const lift = new Float32Array(cols.length);
+
+    const onMove = (e: PointerEvent) => {
+      const r = svg.getBoundingClientRect();
+      const inside = e.clientX > r.left - 80 && e.clientX < r.right + 80 && e.clientY > r.top - 80 && e.clientY < r.bottom + 80;
+      // map with the same "xMidYMax slice" scaling the SVG uses
+      const s = Math.max(r.width / VW, r.height / VH);
+      const ox = r.left + (r.width - VW * s) / 2, oy = r.top + (r.height - VH * s);
+      target.x = (e.clientX - ox) / s;
+      target.y = (e.clientY - oy) / s;
+      target.on = inside ? 1 : 0;
+      if (cur.x < -900) { cur.x = target.x; cur.y = target.y; }
+    };
+    window.addEventListener("pointermove", onMove);
+
+    let raf = 0;
+    const t0 = performance.now();
+    const tick = (now: number) => {
+      const t = (now - t0) / 1000;
+      cur.x += (target.x - cur.x) * 0.12;
+      cur.y += (target.y - cur.y) * 0.12;
+      cur.on += (target.on - cur.on) * 0.06;
+      for (let i = 0; i < cols.length; i++) {
+        const c = cols[i];
+        // the wave is measured against each column's top face, where the eye reads it
+        const dx = c.cx - cur.x, dy = (c.cy - c.h - cur.y) / RY;
+        const d = Math.sqrt(dx * dx + dy * dy);
+        const wave = cur.on * 46 * Math.exp(-(d * d) / (2 * 60 * 60)) * (0.85 + 0.15 * Math.cos(d / 14 - t * 5));
+        const goal = wave + Math.sin(t * c.speed + c.phase) * 6;
+        lift[i] += (goal - lift[i]) * 0.14;
+        const g = groups.current[i];
+        if (g) g.setAttribute("transform", `translate(0 ${f1(-lift[i])})`);
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => { cancelAnimationFrame(raf); window.removeEventListener("pointermove", onMove); };
+  }, [cols]);
+
   return (
-    <svg aria-hidden viewBox="0 0 400 533" preserveAspectRatio="xMidYMax slice" className="absolute inset-0 h-full w-full overflow-visible">
-      {HEXES.map((hex, i) => (
-        <Prism key={i} hex={hex} index={i} ready={ready} still={still} />
-      ))}
-    </svg>
+    <motion.svg
+      ref={svgRef}
+      aria-hidden
+      viewBox={`0 0 ${VW} ${VH}`}
+      preserveAspectRatio="xMidYMax slice"
+      className="absolute inset-0 h-full w-full overflow-visible"
+      initial={{ opacity: 0, y: 60 }}
+      animate={ready ? { opacity: 1, y: 0 } : {}}
+      transition={{ delay: 0.3, duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
+    >
+      {cols.map((c, i) => {
+        const tone = TONES[c.tone];
+        const s = shapes[i];
+        return (
+          <g key={i} ref={(el) => { groups.current[i] = el; }}>
+            {s.faces.map((f, k) => (
+              <polygon key={k} points={f} fill={tone.faces[k]} stroke="rgba(20,23,26,0.09)" strokeWidth="0.5" />
+            ))}
+            <polygon points={s.top} fill={tone.top} stroke="rgba(20,23,26,0.14)" strokeWidth="0.5" />
+          </g>
+        );
+      })}
+    </motion.svg>
   );
 }
