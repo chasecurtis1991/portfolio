@@ -41,7 +41,7 @@ function buildGrid(): Col[] {
 
 const TONES = {
   base: { top: "#ffffff", faces: ["#e6eaef", "#d9dfe5", "#c9d0d8"] },
-  sky: { top: "#f2f5ff", faces: ["#dde4ff", "#c6d1fb", "#aebdf5"] },
+  sky: { top: "#f0f6ff", faces: ["#d9e7ff", "#c0d6fc", "#a3c2f8"] },
   signal: { top: "#ff8a52", faces: ["#ff6a2e", "#e9531a", "#c4420f"] },
 };
 

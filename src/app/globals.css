@@ -67,7 +67,7 @@ body { background: #f4f5f6; }
   pointer-events: none;
 }
 .glitch::before { color: #ff5a1f; animation: glitch-a 3.6s infinite steps(1); mix-blend-mode: multiply; clip-path: inset(100% 0 0 0); }
-.glitch::after { color: #2347f0; animation: glitch-b 3.1s infinite steps(1); mix-blend-mode: multiply; clip-path: inset(100% 0 0 0); }
+.glitch::after { color: #0f5be8; animation: glitch-b 3.1s infinite steps(1); mix-blend-mode: multiply; clip-path: inset(100% 0 0 0); }
 @keyframes shine {
   from { transform: translate3d(-50%, 0, 0); }
   to { transform: translate3d(0, 0, 0); }
