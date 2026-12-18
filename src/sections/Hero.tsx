@@ -130,20 +130,11 @@ export function Hero({ ready }: { ready: boolean }) {
   });
 
   return (
-    <section id="top" ref={ref} className="relative flex min-h-[100svh] items-center overflow-hidden pt-24">
+    <section id="top" ref={ref} className="relative flex min-h-[100svh] items-start overflow-hidden pb-24 pt-24 md:pt-28 lg:pt-32">
       {/* perspective grid floor */}
       <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[55%] [perspective:600px]">
         <motion.div style={{ rotateX: floorTilt }} className="grid-floor absolute inset-x-[-50%] bottom-[-10%] h-[160%] origin-bottom [mask-image:linear-gradient(to_top,black,transparent_75%)]" />
       </div>
-      {/* signal stripe */}
-      <motion.div
-        aria-hidden
-        initial={{ scaleX: 0 }}
-        animate={ready ? { scaleX: 1 } : {}}
-        transition={{ delay: 0.2, duration: 1.1, ease: [0.7, 0, 0.2, 1] }}
-        className="absolute left-0 top-[12%] md:top-[20%] h-[3px] w-[38%] origin-left -skew-y-6 bg-signal"
-      />
-
       <div className="container relative grid items-center gap-12 lg:grid-cols-[1.25fr_1fr]">
         <motion.div style={{ y: contentY, opacity: contentOpacity, x: textX, translateY: textY }}>
           <motion.div {...stagger(0)} className="mb-8 flex flex-wrap items-center gap-3">
@@ -172,7 +163,7 @@ export function Hero({ ready }: { ready: boolean }) {
 
           <motion.div {...stagger(4)} className="mt-10 flex flex-wrap gap-4">
             <MagneticButton href="#contact">Open a channel <span aria-hidden>→</span></MagneticButton>
-            <MagneticButton href="#missions" variant="ghost">View missions</MagneticButton>
+            <MagneticButton href="#missions" variant="ghost" play={ready} revealDelay={0.95}>View missions</MagneticButton>
           </motion.div>
         </motion.div>
 
