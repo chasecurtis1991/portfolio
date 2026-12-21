@@ -22,14 +22,14 @@ void main(){
   float rows=mix(18.,46.,h(frame*.37));
   float band=floor(uv.y*rows);
   float r=h(band+frame*7.13);
-  float shift=(r-.5)*.22*g*step(.62-g*.35,h(band*3.1+frame));
-  uv.x+=shift+(h(floor(uv.y*240.)+frame)-.5)*.012*g;
-  float sp=.025*g;
+  float shift=(r-.5)*.07*g*step(.8-g*.25,h(band*3.1+frame));
+  uv.x+=shift+(h(floor(uv.y*240.)+frame)-.5)*.004*g;
+  float sp=.008*g;
   vec4 cr=px(uv+vec2(sp,0.)),cg=px(uv),cb=px(uv-vec2(sp,0.));
   vec3 col=vec3(cr.r*cr.a,cg.g*cg.a,cb.b*cb.a);
   float a=max(cg.a,max(cr.a,cb.a)*min(1.,g*3.));
-  float drop=step(h(band*1.7+frame*3.3),g*.55);
-  float scan=1.-.3*g*step(.5,fract(uv.y*180.+tm*40.));
+  float drop=step(h(band*1.7+frame*3.3),g*.12);
+  float scan=1.-.1*g*step(.5,fract(uv.y*180.+tm*40.));
   a*=(1.-drop)*o;
   col*=(1.-drop)*o*scan;
   gl_FragColor=vec4(col,a);
@@ -42,8 +42,8 @@ void main(){
  *
  * With `glitchIn`, the figure stays hidden for `glitchDelay` seconds after playback starts, then
  * glitches into view: sliced rows jump sideways, the colour channels split, rows drop out and
- * scanlines flicker, settling to a clean picture over `glitchIn` seconds (plus one small
- * aftershock). Done in the same shader, so it costs nothing extra.
+ * scanlines flicker, all lightly, while it fades up and settles to a clean picture over
+ * `glitchIn` seconds. Done in the same shader, so it costs nothing extra.
  */
 export function AlphaVideo({
   src,
@@ -93,14 +93,13 @@ export function AlphaVideo({
       if (t < glitchIn) {
         const p = t / glitchIn;
         // decays overall, with hard flickers between strong and calm frames
-        const flick = Math.sin(t * 61) > 0.2 ? 1 : 0.45;
-        return { g: Math.pow(1 - p, 1.4) * flick + 0.04, o: 1 };
+        // eases out with a gentle flicker, while the figure fades up over the first third
+        const flick = Math.sin(t * 47) > 0.4 ? 1 : 0.6;
+        return { g: Math.pow(1 - p, 2) * flick, o: Math.min(1, p * 3) };
       }
-      const after = t - glitchIn - 0.45; // one short aftershock
-      if (after > 0 && after < 0.14) return { g: 0.35, o: 1 };
       return { g: 0, o: 1 };
     };
-    const glitchLive = () => glitchIn > 0 && (!t0 || (performance.now() - t0) / 1000 < glitchDelay + glitchIn + 0.7);
+    const glitchLive = () => glitchIn > 0 && (!t0 || (performance.now() - t0) / 1000 < glitchDelay + glitchIn + 0.1);
 
     // GPU path: one shader samples colour (top half) and matte (bottom half) per pixel, so even
     // 120fps playback costs almost nothing on the main thread.
