@@ -1,38 +1,25 @@
 "use client";
 import { useEffect, useRef } from "react";
 
-// Stacked-alpha compositing plus the glitch-in. g = glitch strength (0 clean, 1 heavy),
-// o = overall visibility, tm = time in seconds for the random slices.
-const GLITCH_FS = `precision mediump float;
+// Stacked-alpha compositing plus the light-sweep reveal. r = scan line position from the top
+// (0 hidden, 1 fully revealed), l = scan line strength.
+const REVEAL_FS = `precision mediump float;
 varying vec2 v;
 uniform sampler2D t;
-uniform float g;
-uniform float tm;
-uniform float o;
-float h(float n){return fract(sin(n*12.9898)*43758.5453);}
-vec4 px(vec2 uv){
-  float inside=step(0.,uv.x)*step(uv.x,1.);
-  vec3 c=texture2D(t,vec2(uv.x,uv.y*.5)).rgb;
-  float a=texture2D(t,vec2(uv.x,.5+uv.y*.5)).r*inside;
-  return vec4(c,a);
-}
+uniform float r;
+uniform float l;
+const vec3 ORANGE=vec3(1.,.353,.122);
 void main(){
-  vec2 uv=v;
-  float frame=floor(tm*24.);
-  float rows=mix(18.,46.,h(frame*.37));
-  float band=floor(uv.y*rows);
-  float r=h(band+frame*7.13);
-  float shift=(r-.5)*.07*g*step(.8-g*.25,h(band*3.1+frame));
-  uv.x+=shift+(h(floor(uv.y*240.)+frame)-.5)*.004*g;
-  float sp=.008*g;
-  vec4 cr=px(uv+vec2(sp,0.)),cg=px(uv),cb=px(uv-vec2(sp,0.));
-  vec3 col=vec3(cr.r*cr.a,cg.g*cg.a,cb.b*cb.a);
-  float a=max(cg.a,max(cr.a,cb.a)*min(1.,g*3.));
-  float drop=step(h(band*1.7+frame*3.3),g*.12);
-  float scan=1.-.1*g*step(.5,fract(uv.y*180.+tm*40.));
-  a*=(1.-drop)*o;
-  col*=(1.-drop)*o*scan;
-  gl_FragColor=vec4(col,a);
+  vec3 c=texture2D(t,vec2(v.x,v.y*.5)).rgb;
+  float a=texture2D(t,vec2(v.x,.5+v.y*.5)).r;
+  float shown=smoothstep(r+.004,r-.012,v.y);
+  float d=r-v.y;
+  // warm light just behind the line, on the figure only
+  float glow=step(0.,d)*exp(-d*28.)*l;
+  vec3 col=(c+ORANGE*glow*.35)*a*shown;
+  // thin scan line across the panel, feathered at both ends
+  float line=exp(-pow((v.y-r)*320.,2.))*smoothstep(0.,.18,v.x)*smoothstep(1.,.82,v.x)*l;
+  gl_FragColor=vec4(col+ORANGE*line,min(1.,a*shown+line));
 }`;
 
 /**
@@ -40,10 +27,9 @@ void main(){
  * so the figure has a real transparent background in every browser, Safari included.
  * Plays once and holds the last frame.
  *
- * With `glitchIn`, the figure stays hidden for `glitchDelay` seconds after playback starts, then
- * glitches into view: sliced rows jump sideways, the colour channels split, rows drop out and
- * scanlines flicker, all lightly, while it fades up and settles to a clean picture over
- * `glitchIn` seconds. Done in the same shader, so it costs nothing extra.
+ * With `revealIn`, the figure stays hidden for `revealDelay` seconds after playback starts, then a
+ * thin orange scan line sweeps down over `revealIn` seconds and reveals it, lighting the figure
+ * just behind the line. Done in the same shader, so it costs nothing extra.
  */
 export function AlphaVideo({
   src,
@@ -55,8 +41,8 @@ export function AlphaVideo({
   className,
   onNearEnd,
   nearEnd = 1,
-  glitchIn = 0,
-  glitchDelay = 0,
+  revealIn = 0,
+  revealDelay = 0,
 }: {
   src: string;
   webm?: string;
@@ -68,10 +54,10 @@ export function AlphaVideo({
   /** Fired once when playback reaches `nearEnd` seconds before the end (or ends). */
   onNearEnd?: () => void;
   nearEnd?: number;
-  /** Seconds the glitch-in takes once the figure appears (0 = no glitch, show right away). */
-  glitchIn?: number;
-  /** Seconds after playback starts before the figure glitches in. */
-  glitchDelay?: number;
+  /** Seconds the light sweep takes (0 = no sweep, show right away). */
+  revealIn?: number;
+  /** Seconds after playback starts before the sweep begins. */
+  revealDelay?: number;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -83,23 +69,20 @@ export function AlphaVideo({
     const canvas = canvasRef.current;
     if (!video || !canvas) return;
 
-    // Glitch timeline, measured from the moment playback starts.
+    // Sweep timeline, measured from the moment playback starts.
     let t0 = 0;
-    const glitchState = () => {
-      if (!glitchIn) return { g: 0, o: 1 };
-      if (!t0) return { g: 1, o: 0 };
-      const t = (performance.now() - t0) / 1000 - glitchDelay;
-      if (t < 0) return { g: 1, o: 0 };
-      if (t < glitchIn) {
-        const p = t / glitchIn;
-        // decays overall, with hard flickers between strong and calm frames
-        // eases out with a gentle flicker, while the figure fades up over the first third
-        const flick = Math.sin(t * 47) > 0.4 ? 1 : 0.6;
-        return { g: Math.pow(1 - p, 2) * flick, o: Math.min(1, p * 3) };
-      }
-      return { g: 0, o: 1 };
+    const revealState = () => {
+      if (!revealIn) return { r: 2, l: 0 };
+      if (!t0) return { r: 0, l: 0 };
+      const p = ((performance.now() - t0) / 1000 - revealDelay) / revealIn;
+      if (p <= 0) return { r: 0, l: 0 };
+      if (p >= 1.25) return { r: 2, l: 0 };
+      const e = p >= 1 ? 1 : 1 - Math.pow(1 - p, 3); // ease-out
+      // line rides slightly past the bottom, then fades away
+      const l = p < 1 ? Math.min(1, p * 6) : 1 - (p - 1) / 0.25;
+      return { r: e * 1.02, l };
     };
-    const glitchLive = () => glitchIn > 0 && (!t0 || (performance.now() - t0) / 1000 < glitchDelay + glitchIn + 0.1);
+    const revealLive = () => revealIn > 0 && (!t0 || (performance.now() - t0) / 1000 < revealDelay + revealIn * 1.25 + 0.05);
 
     // GPU path: one shader samples colour (top half) and matte (bottom half) per pixel, so even
     // 120fps playback costs almost nothing on the main thread.
@@ -119,7 +102,7 @@ export function AlphaVideo({
         prog,
         sh(
           gl.FRAGMENT_SHADER,
-          GLITCH_FS,
+          REVEAL_FS,
         ),
       );
       gl.linkProgram(prog);
@@ -130,9 +113,8 @@ export function AlphaVideo({
       const loc = gl.getAttribLocation(prog, "p");
       gl.enableVertexAttribArray(loc);
       gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-      const uG = gl.getUniformLocation(prog, "g");
-      const uT = gl.getUniformLocation(prog, "tm");
-      const uO = gl.getUniformLocation(prog, "o");
+      const uR = gl.getUniformLocation(prog, "r");
+      const uL = gl.getUniformLocation(prog, "l");
       const tex = gl.createTexture();
       gl.bindTexture(gl.TEXTURE_2D, tex);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
@@ -143,10 +125,9 @@ export function AlphaVideo({
       gl.clearColor(0, 0, 0, 0);
       draw = () => {
         if (video.readyState < 2) return;
-        const { g, o } = glitchState();
-        gl.uniform1f(uG, g);
-        gl.uniform1f(uO, o);
-        gl.uniform1f(uT, (performance.now() / 1000) % 1000);
+        const { r, l } = revealState();
+        gl.uniform1f(uR, r);
+        gl.uniform1f(uL, l);
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, video);
         gl.clear(gl.COLOR_BUFFER_BIT);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -192,7 +173,7 @@ export function AlphaVideo({
       if (stopped) return;
       draw();
       checkEnd();
-      if ((video.paused || video.ended) && !glitchLive()) return;
+      if ((video.paused || video.ended) && !revealLive()) return;
       if (video.paused || video.ended) { raf = requestAnimationFrame(loop); return; }
       if (rvfc) rvfc(loop);
       else raf = requestAnimationFrame(loop);
@@ -217,7 +198,7 @@ export function AlphaVideo({
       video.removeEventListener("ended", onReady);
       cleanupGl();
     };
-  }, [width, height, nearEnd, glitchIn, glitchDelay]);
+  }, [width, height, nearEnd, revealIn, revealDelay]);
 
   useEffect(() => {
     const video = videoRef.current;

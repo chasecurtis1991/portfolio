@@ -55,8 +55,8 @@ function Portrait({ ready }: { ready: boolean }) {
       >
         <Skyline ready={ready} />
       </motion.div>
-      {/* the figure: plays once (glitches in, arms cross, smile) and holds the last frame */}
-      {/* with video, the figure glitches in inside the shader; the still fallback fades in */}
+      {/* the figure: plays once (light sweep reveal, arms cross, smile) and holds the last frame */}
+      {/* with video, a light sweep reveals the figure inside the shader; the still fallback fades in */}
       <motion.div
         initial={usesVideo ? false : { opacity: 0, y: 40 }}
         animate={ready ? { opacity: 1, y: 0 } : {}}
@@ -73,8 +73,8 @@ function Portrait({ ready }: { ready: boolean }) {
             label="Chase Curtis"
             onNearEnd={() => setTagsIn(true)}
             nearEnd={0.9}
-            glitchDelay={0.6}
-            glitchIn={0.7}
+            revealDelay={0.6}
+            revealIn={1.1}
             className="h-full w-full object-cover object-top"
           />
         ) : portrait.end || portrait.poster ? (
