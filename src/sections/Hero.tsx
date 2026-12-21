@@ -87,9 +87,9 @@ function Portrait({ ready }: { ready: boolean }) {
       </div>
       {/* HUD tags */}
       {[
-        { t: "Operator // C. Curtis", c: "left-0 top-[12%]", d: 0 },
-        { t: "Class // Frontend", c: "right-0 top-[52%]", d: 0.15 },
-        { t: "Status // Available", c: "left-[2%] bottom-[10%]", d: 0.3, red: true },
+        { t: "Name // Chase Curtis", c: "left-0 top-[12%]", d: 0 },
+        { t: "Role // Frontend", c: "right-0 top-[52%]", d: 0.15 },
+        { t: "Status // Open to work", c: "left-[2%] bottom-[10%]", d: 0.3, red: true },
       ].map((tag) => (
         <motion.span
           key={tag.t}
@@ -143,9 +143,9 @@ export function Hero({ ready }: { ready: boolean }) {
                 <span className="absolute inset-0 animate-pulse-ring rounded-full bg-emerald-400" />
                 <span className="relative size-2 rounded-full bg-emerald-400" />
               </span>
-              {profile.available ? "Available for hire" : "Currently deployed"}
+              {profile.available ? "Available for hire" : "Currently booked"}
             </span>
-            <span className="font-mono text-[11px] uppercase tracking-[0.25em] text-ink/60">Dossier // 2026</span>
+            <span className="font-mono text-[11px] uppercase tracking-[0.25em] text-ink/60">Portfolio // 2026</span>
           </motion.div>
 
           <motion.h1 {...stagger(1)} className="font-display font-black uppercase leading-[0.85] tracking-tight">
@@ -162,8 +162,8 @@ export function Hero({ ready }: { ready: boolean }) {
           </motion.p>
 
           <motion.div {...stagger(4)} className="mt-10 flex flex-wrap gap-4">
-            <MagneticButton href="#contact">Open a channel <span aria-hidden>→</span></MagneticButton>
-            <MagneticButton href="#missions" variant="ghost" play={ready} revealDelay={0.83}>View missions</MagneticButton>
+            <MagneticButton href="#contact">Get in touch <span aria-hidden>→</span></MagneticButton>
+            <MagneticButton href="#work" variant="ghost" play={ready} revealDelay={0.83}>View my work</MagneticButton>
           </motion.div>
         </motion.div>
 
@@ -176,7 +176,7 @@ export function Hero({ ready }: { ready: boolean }) {
       </div>
 
       <motion.a
-        href="#missions"
+        href="#work"
         initial={{ opacity: 0 }}
         animate={ready ? { opacity: 1 } : {}}
         transition={{ delay: 1.6 }}

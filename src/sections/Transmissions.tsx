@@ -33,18 +33,18 @@ export function Transmissions() {
   const t = transmissions[i];
 
   return (
-    <section id="transmissions" className="relative py-28 md:py-40">
+    <section id="testimonials" className="relative py-28 md:py-40">
       <div className="container">
-        <SectionHeading index="03" label="Comms log" title="Incoming transmissions" kicker="What clients and colleagues said after working with me." />
-        <div className="grid gap-8 lg:grid-cols-[280px_1fr]" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
-          <Reveal className="flex gap-2 overflow-x-auto pb-2 lg:flex-col lg:overflow-visible">
+        <SectionHeading index="03" label="Testimonials" title="What people say" kicker="What clients and colleagues said after working with me." />
+        <div className="grid gap-8 lg:grid-cols-[280px_1fr] lg:items-stretch" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+          <Reveal className="flex gap-3 overflow-x-auto pb-2 lg:h-full lg:flex-col lg:overflow-visible lg:pb-0">
             {transmissions.map((tr, k) => (
               <button
                 key={tr.from}
                 onClick={() => setI(k)}
-                className={`clip-btn relative shrink-0 px-5 py-4 text-left transition ${k === i ? "bg-sky/15 ring-1 ring-inset ring-sky/50" : "bg-card/70 ring-1 ring-inset ring-ink/10 hover:bg-card"}`}
+                className={`clip-btn relative flex shrink-0 flex-col justify-center px-5 py-4 text-left transition lg:flex-1 ${k === i ? "bg-sky/15 ring-1 ring-inset ring-sky/50" : "bg-card/70 ring-1 ring-inset ring-ink/10 hover:bg-card"}`}
               >
-                <div className={`font-mono text-[10px] uppercase tracking-[0.25em] ${k === i ? "text-signal-deep" : "text-ink/60"}`}>CH-{String(k + 1).padStart(2, "0")}</div>
+                <div className={`font-mono text-[10px] uppercase tracking-[0.25em] ${k === i ? "text-signal-deep" : "text-ink/60"}`}>{tr.rank.split(" · ")[1] ?? "Testimonial"}</div>
                 <div className="mt-1 font-display text-sm font-bold uppercase tracking-wider text-ink">{tr.from}</div>
                 {k === i && !paused && (
                   <motion.span key={`bar-${i}`} className="absolute bottom-0 left-0 h-[2px] bg-sky" initial={{ width: 0 }} animate={{ width: "100%" }} transition={{ duration: 7, ease: "linear" }} />
@@ -53,12 +53,12 @@ export function Transmissions() {
             ))}
           </Reveal>
 
-          <Reveal delay={0.1} className="clip-panel relative soft-shadow min-h-[340px] overflow-hidden bg-card/80 p-8 ring-1 ring-inset ring-ink/10 backdrop-blur md:p-12">
+          <Reveal delay={0.1} className="clip-panel relative soft-shadow flex min-h-[380px] flex-col overflow-hidden bg-card/80 p-8 ring-1 ring-inset ring-ink/10 backdrop-blur md:p-12">
             <HudFrame />
             <div className="scanlines pointer-events-none absolute inset-0" />
             <div className="flex items-center justify-between">
               <span className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.3em] text-signal-deep">
-                <span className="size-2 animate-pulse rounded-full bg-signal" /> Live playback
+                <span className="size-2 animate-pulse rounded-full bg-signal" /> Testimonial {String(i + 1).padStart(2, "0")} / {String(transmissions.length).padStart(2, "0")}
               </span>
               <Waveform />
             </div>
@@ -69,11 +69,11 @@ export function Transmissions() {
                 animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
                 exit={{ opacity: 0, x: -40, filter: "blur(10px)" }}
                 transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-                className="relative mt-8"
+                className="relative flex flex-1 flex-col justify-center pt-10"
               >
-                <span aria-hidden className="absolute -left-2 -top-8 font-display text-8xl leading-none text-sky/15">“</span>
-                <blockquote className="relative font-display text-xl leading-snug text-ink md:text-3xl">{t.text}</blockquote>
-                <figcaption className="mt-8 flex items-center gap-4">
+                <span aria-hidden className="block h-12 font-display text-8xl leading-none text-sky/25">“</span>
+                <blockquote className="relative mt-2 font-display text-xl leading-snug text-ink md:text-3xl">{t.text}</blockquote>
+                <figcaption className="mt-10 flex items-center gap-4 border-t border-ink/10 pt-6">
                   <span className="clip-tag grid size-10 place-items-center bg-sky/15 font-display font-bold text-sky">{t.from[0]}</span>
                   <span>
                     <span className="block font-display font-bold uppercase tracking-wider text-ink">{t.from}</span>

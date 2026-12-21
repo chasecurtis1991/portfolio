@@ -41,13 +41,13 @@ export function Contact() {
         <Reveal className="flex items-center gap-4">
           <span className="font-mono text-sm text-signal-deep">04</span>
           <span className="h-px w-16 bg-gradient-to-r from-signal to-transparent" />
-          <span className="hud-label">Open channel</span>
+          <span className="hud-label">Contact</span>
         </Reveal>
-        <DecodeText as="h2" text="Let's build" className="mt-6 block font-display text-[14vw] font-black uppercase leading-[0.85] text-ink lg:text-[9rem]" />
-        <DecodeText as="h2" text="something loud." delay={300} className="block font-display text-[14vw] font-black uppercase leading-[0.85] text-signal text-signal-glow lg:text-[9rem]" />
+        <DecodeText as="h2" text="Let's work" className="mt-6 block font-display text-[14vw] font-black uppercase leading-[0.85] text-ink lg:text-[9rem]" />
+        <DecodeText as="h2" text="together." delay={300} className="block font-display text-[14vw] font-black uppercase leading-[0.85] text-signal text-signal-glow lg:text-[9rem]" />
         <Reveal delay={0.2}>
           <p className="mt-8 max-w-xl text-lg text-ink/70">
-            Hiring for a role, need a frontend partner for a project, or have a UI that needs rescuing? Send a transmission. I reply fast.
+            Hiring for a role, need a frontend developer for a project, or have a site that needs work? Send me a message and I&apos;ll get back to you quickly.
           </p>
         </Reveal>
 
@@ -58,14 +58,14 @@ export function Contact() {
               {status === "sent" ? (
                 <motion.div key="sent" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="flex min-h-[380px] flex-col items-center justify-center text-center">
                   <motion.div initial={{ scale: 0, rotate: -90 }} animate={{ scale: 1, rotate: 45 }} transition={{ type: "spring", stiffness: 200 }} className="size-16 bg-sky" />
-                  <div className="mt-10 font-display text-3xl font-black uppercase text-ink">Transmission sent</div>
-                  <p className="mt-3 font-mono text-sm text-ink/60">Signal received. I&apos;ll get back to you shortly.</p>
+                  <div className="mt-10 font-display text-3xl font-black uppercase text-ink">Message sent</div>
+                  <p className="mt-3 font-mono text-sm text-ink/60">Thanks for reaching out. I&apos;ll get back to you shortly.</p>
                   <button onClick={() => setStatus("idle")} className="mt-8 font-mono text-xs uppercase tracking-[0.25em] text-sky hover:text-signal-deep">Send another</button>
                 </motion.div>
               ) : (
                 <motion.form key="form" onSubmit={submit} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-6">
                   <fieldset>
-                    <legend className="hud-label mb-3">Mission type</legend>
+                    <legend className="hud-label mb-3">What brings you here?</legend>
                     <div className="flex flex-wrap gap-2">
                       {INTENTS.map((it) => (
                         <button
@@ -96,7 +96,7 @@ export function Contact() {
                   </label>
                   {status === "error" && (
                     <p className="font-mono text-xs text-signal-deep">
-                      Signal lost. Try again, or email me directly at <a className="underline" href={`mailto:${profile.email}`}>{profile.email}</a>.
+                      Something went wrong. Try again, or email me directly at <a className="underline" href={`mailto:${profile.email}`}>{profile.email}</a>.
                     </p>
                   )}
                   <motion.button
@@ -107,7 +107,7 @@ export function Contact() {
                     className="clip-btn group relative w-full overflow-hidden bg-signal py-5 font-display text-base font-black uppercase tracking-[0.25em] text-ink disabled:opacity-60"
                   >
                     <span aria-hidden className="shine-track [--shine:0.5]" />
-                    <span className="relative">{status === "sending" ? "Transmitting..." : "Send transmission →"}</span>
+                    <span className="relative">{status === "sending" ? "Sending..." : "Send message →"}</span>
                   </motion.button>
                 </motion.form>
               )}
@@ -116,7 +116,7 @@ export function Contact() {
 
           <div className="flex flex-col gap-4">
             {[
-              { label: "Direct line", value: profile.email, href: `mailto:${profile.email}` },
+              { label: "Email", value: profile.email, href: `mailto:${profile.email}` },
               { label: "LinkedIn", value: "in/chasecurtis", href: profile.links.linkedin },
               { label: "GitHub", value: "chasecurtis1991", href: profile.links.github },
             ].map((c, i) => (
@@ -139,7 +139,7 @@ export function Contact() {
                 <span className="absolute inset-0 animate-pulse-ring rounded-full bg-emerald-400" />
                 <span className="relative size-2 rounded-full bg-emerald-400" />
               </span>
-              Channel open · usually replies within a day
+              Usually replies within a day
             </Reveal>
           </div>
         </div>

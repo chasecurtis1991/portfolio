@@ -4,9 +4,9 @@ import { useEffect, useState } from "react";
 import { LogoMark } from "@/components/Logo";
 
 const LINKS = [
-  { href: "#missions", label: "Missions" },
-  { href: "#dossier", label: "Dossier" },
-  { href: "#transmissions", label: "Comms" },
+  { href: "#work", label: "Work" },
+  { href: "#about", label: "About" },
+  { href: "#testimonials", label: "Testimonials" },
 ];
 
 export function Nav({ ready }: { ready: boolean }) {

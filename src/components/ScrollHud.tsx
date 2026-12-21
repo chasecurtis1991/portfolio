@@ -4,9 +4,9 @@ import { useEffect, useState } from "react";
 
 const SECTIONS = [
   { id: "top", label: "Intro" },
-  { id: "missions", label: "Missions" },
-  { id: "dossier", label: "Dossier" },
-  { id: "transmissions", label: "Comms log" },
+  { id: "work", label: "Work" },
+  { id: "about", label: "About" },
+  { id: "testimonials", label: "Testimonials" },
   { id: "contact", label: "Contact" },
 ];
 

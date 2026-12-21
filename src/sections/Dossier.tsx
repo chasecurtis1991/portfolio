@@ -6,9 +6,9 @@ import { Reveal } from "@/components/Reveal";
 import { HudFrame } from "@/components/HudFrame";
 
 const GROUPS: { key: keyof typeof loadout; label: string; color: string }[] = [
-  { key: "core", label: "Primary systems", color: "text-sky ring-sky/40 bg-sky/5" },
-  { key: "motion", label: "Motion & visuals", color: "text-signal-deep ring-signal/40 bg-signal/5" },
-  { key: "ops", label: "Ship & deploy", color: "text-ink ring-ink/30 bg-ink/5" },
+  { key: "core", label: "Core skills", color: "text-sky ring-sky/40 bg-sky/5" },
+  { key: "motion", label: "Animation & UI", color: "text-signal-deep ring-signal/40 bg-signal/5" },
+  { key: "ops", label: "Tools & deployment", color: "text-ink ring-ink/30 bg-ink/5" },
 ];
 
 function Radar() {
@@ -48,14 +48,14 @@ function Radar() {
 
 export function Dossier() {
   return (
-    <section id="dossier" className="relative py-28 md:py-40">
+    <section id="about" className="relative py-28 md:py-40">
       <div className="container">
-        <SectionHeading index="02" label="Personnel dossier" title="Who you're hiring" />
+        <SectionHeading index="02" label="About" title="About me" />
         <div className="grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
           <Reveal className="clip-panel relative soft-shadow bg-card/80 p-8 ring-1 ring-inset ring-ink/10 backdrop-blur md:p-10">
             <HudFrame />
             <div className="mb-6 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.3em] text-ink/60">
-              <span>Subject: {profile.name}</span><span className="text-signal-deep">Clearance: open</span>
+              <span>{profile.name}</span><span className="text-signal-deep">{profile.role}</span>
             </div>
             {/* VERIFY: bio copy */}
             <div className="space-y-5 text-lg leading-relaxed text-ink/75">
@@ -64,12 +64,12 @@ export function Dossier() {
                 I&apos;ve shipped interfaces for a federal software catalog, e-commerce brands, and independent creators.
               </p>
               <p>
-                My focus is the feel: motion that guides instead of distracts, pages that load fast, and React + TypeScript code the next developer can pick up without a map.
+                My focus is the feel: motion that guides instead of distracts, pages that load fast, and React + TypeScript code the next developer can pick up and run with.
               </p>
               <p className="text-ink">Give me a design, a rough idea, or a broken UI. I&apos;ll bring it back finished.</p>
             </div>
             <div className="mt-10 border-t border-sky/10 pt-6">
-              <div className="hud-label mb-4">Off-duty</div>
+              <div className="hud-label mb-4">Outside of work</div>
               <div className="flex flex-wrap gap-2">
                 {offDuty.map((h, i) => (
                   <motion.span

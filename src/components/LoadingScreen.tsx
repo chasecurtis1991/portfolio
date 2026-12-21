@@ -3,9 +3,9 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useState } from "react";
 
 const TIPS = [
-  "Red marks the way forward. Follow it.",
+  "Orange marks the way forward. Follow it.",
   "Everything here reacts to you. Move the cursor.",
-  "Fastest route to Chase: the red button.",
+  "Fastest way to reach Chase: the orange button.",
 ];
 
 /**
@@ -68,7 +68,7 @@ export function LoadingScreen({ onDone }: { onDone: () => void }) {
                 <span className="font-display text-[22vw] font-semibold leading-none tracking-tighter text-ink md:text-[13rem]">
                   {String(pct).padStart(2, "0")}
                 </span>
-                <span className="mb-6 font-mono text-xs uppercase tracking-[0.35em] text-ink/60">% synced</span>
+                <span className="mb-6 font-mono text-xs uppercase tracking-[0.35em] text-ink/60">% loaded</span>
               </div>
               <div className="relative mt-4 h-[3px] w-full bg-mist">
                 <div className="absolute inset-y-0 left-0 bg-signal" style={{ width: `${pct}%` }} />

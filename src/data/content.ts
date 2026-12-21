@@ -16,7 +16,7 @@ export const profile = {
   // VERIFY: headline copy
   tagline: "I build interfaces people remember.",
   pitch:
-    "I turn designs into fast, animated, production-ready web apps with React and TypeScript. If your product needs to feel as good as it works, open a channel.",
+    "I turn designs into fast, animated, production-ready web apps with React and TypeScript. If your product needs to feel as good as it works, let's talk.",
   available: true,
   // VERIFY: public contact address
   email: "chase@chasecurtis.com",

@@ -33,11 +33,11 @@ function MissionCard({ m, index }: { m: Mission; index: number }) {
 
         <div className="relative flex flex-col" style={{ transform: "translateZ(40px)" }}>
           <div className="flex items-center gap-4">
-            <span className="font-display text-6xl font-black leading-none text-transparent [-webkit-text-stroke:1px_rgba(20,23,26,0.35)] md:text-7xl">
+            <span className="font-display text-6xl font-black leading-none text-signal md:text-7xl">
               {String(index + 1).padStart(2, "0")}
             </span>
             <div className="font-mono text-[11px] uppercase tracking-[0.25em]">
-              <div className="text-signal-deep">{m.code} · {m.year}</div>
+              <div className="text-signal-deep">{m.year}</div>
               <div className="mt-1 text-ink/60">{m.client}</div>
             </div>
           </div>
@@ -69,7 +69,7 @@ function MissionCard({ m, index }: { m: Mission; index: number }) {
           />
           <div className="scanlines pointer-events-none absolute inset-0" />
           <div className="pointer-events-none absolute inset-x-0 top-0 h-10 animate-scan bg-gradient-to-b from-transparent via-sky/25 to-transparent" />
-          <div className="absolute left-3 top-3 font-mono text-[9px] uppercase tracking-[0.3em] text-sky/80">Visual feed · {m.code}</div>
+          <div className="absolute left-3 top-3 font-mono text-[9px] uppercase tracking-[0.3em] text-sky/80">Project {String(index + 1).padStart(2, "0")}</div>
         </div>
       </motion.article>
     </div>
@@ -97,13 +97,13 @@ export function Missions() {
   }, []);
 
   return (
-    <section id="missions" className="relative">
+    <section id="work" className="relative">
       {/* desktop pinned track */}
       <div ref={pinRef} className="hidden lg:block" style={{ height: `${missions.length * 85 + 40}vh` }}>
         <div className="sticky top-0 flex h-screen flex-col justify-center overflow-hidden">
           <motion.div ref={trackRef} style={{ x: sx }} className="flex w-max items-center gap-12 pl-[6vw] pr-[10vw]">
             <div className="w-[34vw] shrink-0">
-              <SectionHeading index="01" label="Mission logs" title="Selected work" kicker="Real projects, shipped to real users. Scroll to move through the logs." />
+              <SectionHeading index="01" label="Portfolio" title="Selected work" kicker="Real projects, shipped to real users. Keep scrolling to see each one." />
             </div>
             {missions.map((m, i) => (
               <div key={m.code} className="w-[72vw] max-w-[1050px] shrink-0">
@@ -114,14 +114,14 @@ export function Missions() {
           <div className="container mt-10 flex items-center gap-4">
             <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-ink/60">Progress</span>
             <div className="h-px flex-1 bg-ink/10"><motion.div style={{ width: bar }} className="h-full bg-signal" /></div>
-            <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-ink/60">{missions.length} logs</span>
+            <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-ink/60">{missions.length} projects</span>
           </div>
         </div>
       </div>
 
       {/* mobile / tablet stack */}
       <div className="container py-24 lg:hidden">
-        <SectionHeading index="01" label="Mission logs" title="Selected work" kicker="Real projects, shipped to real users." />
+        <SectionHeading index="01" label="Portfolio" title="Selected work" kicker="Real projects, shipped to real users." />
         <div className="space-y-10">
           {missions.map((m, i) => (
             <Reveal key={m.code}><MissionCard m={m} index={i} /></Reveal>
