@@ -77,9 +77,9 @@ export function AlphaVideo({
       const p = ((performance.now() - t0) / 1000 - revealDelay) / revealIn;
       if (p <= 0) return { r: 0, l: 0 };
       if (p >= 1.25) return { r: 2, l: 0 };
-      const e = p >= 1 ? 1 : 1 - Math.pow(1 - p, 3); // ease-out
+      const e = p >= 1 ? 1 : p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; // ease-in-out
       // line rides slightly past the bottom, then fades away
-      const l = p < 1 ? Math.min(1, p * 6) : 1 - (p - 1) / 0.25;
+      const l = p < 1 ? Math.min(1, p * 10) : 1 - (p - 1) / 0.25;
       return { r: e * 1.02, l };
     };
     const revealLive = () => revealIn > 0 && (!t0 || (performance.now() - t0) / 1000 < revealDelay + revealIn * 1.25 + 0.05);

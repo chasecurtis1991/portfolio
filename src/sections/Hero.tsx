@@ -74,7 +74,7 @@ function Portrait({ ready }: { ready: boolean }) {
             onNearEnd={() => setTagsIn(true)}
             nearEnd={0.9}
             revealDelay={0.6}
-            revealIn={1.1}
+            revealIn={1.8}
             className="h-full w-full object-cover object-top"
           />
         ) : portrait.end || portrait.poster ? (
