@@ -109,8 +109,19 @@ export function Skyline({ ready }: { ready: boolean }) {
       }
       raf = requestAnimationFrame(tick);
     };
-    raf = requestAnimationFrame(tick);
-    return () => { cancelAnimationFrame(raf); window.removeEventListener("pointermove", onMove); };
+    // only animate while the field is on screen and the tab is visible
+    let onScreen = true;
+    const run = () => { cancelAnimationFrame(raf); if (onScreen && !document.hidden) raf = requestAnimationFrame(tick); };
+    const io = new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; run(); });
+    io.observe(svg);
+    document.addEventListener("visibilitychange", run);
+    run();
+    return () => {
+      cancelAnimationFrame(raf);
+      io.disconnect();
+      document.removeEventListener("visibilitychange", run);
+      window.removeEventListener("pointermove", onMove);
+    };
   }, [cols]);
 
   return (

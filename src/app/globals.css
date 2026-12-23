@@ -44,7 +44,7 @@ body { background: #f4f5f6; }
     clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
   }
   .hud-label {
-    @apply font-mono text-[11px] font-medium uppercase tracking-[0.28em] text-ink/60;
+    @apply font-mono text-xs font-medium uppercase tracking-[0.24em] text-ink/70;
   }
   .grid-floor {
     background-image:

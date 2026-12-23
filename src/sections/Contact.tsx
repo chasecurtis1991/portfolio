@@ -44,7 +44,7 @@ export function Contact() {
           <span className="hud-label">Contact</span>
         </Reveal>
         <DecodeText as="h2" text="Let's work" className="mt-6 block font-display text-[14vw] font-black uppercase leading-[0.85] text-ink lg:text-[9rem]" />
-        <DecodeText as="h2" text="together." delay={300} className="block font-display text-[14vw] font-black uppercase leading-[0.85] text-signal text-signal-glow lg:text-[9rem]" />
+        <DecodeText as="h2" text="together." delay={300} className="block font-display text-[14vw] font-black uppercase leading-[0.85] text-[#f5541a] text-signal-glow lg:text-[9rem]" />
         <Reveal delay={0.2}>
           <p className="mt-8 max-w-xl text-lg text-ink/70">
             Hiring for a role, need a frontend developer for a project, or have a site that needs work? Send me a message and I&apos;ll get back to you quickly.
@@ -73,7 +73,7 @@ export function Contact() {
                           key={it}
                           onClick={() => setIntent(it)}
                           aria-pressed={intent === it}
-                          className={`clip-tag px-4 py-2 font-mono text-[11px] uppercase tracking-[0.18em] transition ${intent === it ? "bg-signal text-ink" : "bg-ink/5 text-ink/60 hover:text-ink"}`}
+                          className={`clip-tag px-4 py-2 font-mono text-xs uppercase tracking-[0.18em] transition ${intent === it ? "bg-signal text-ink" : "bg-ink/5 text-ink/60 hover:text-ink"}`}
                         >
                           {it}
                         </button>
@@ -134,7 +134,7 @@ export function Contact() {
                 </a>
               </Reveal>
             ))}
-            <Reveal delay={0.4} className="mt-2 flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.25em] text-ink/60">
+            <Reveal delay={0.4} className="mt-2 flex items-center gap-3 font-mono text-xs uppercase tracking-[0.25em] text-ink/60">
               <span className="relative flex size-2">
                 <span className="absolute inset-0 animate-pulse-ring rounded-full bg-emerald-400" />
                 <span className="relative size-2 rounded-full bg-emerald-400" />

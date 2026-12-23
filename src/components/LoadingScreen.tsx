@@ -78,7 +78,7 @@ export function LoadingScreen({ onDone }: { onDone: () => void }) {
 
             <div className="absolute bottom-[8vh] left-[8vw] right-[8vw] flex items-end justify-between gap-6">
               <div className="max-w-md">
-                <div className="font-mono text-[11px] font-medium uppercase tracking-[0.35em] text-signal-deep">Tip</div>
+                <div className="font-mono text-xs font-medium uppercase tracking-[0.35em] text-signal-deep">Tip</div>
                 <AnimatePresence mode="wait">
                   <motion.p
                     key={tip}
@@ -92,7 +92,7 @@ export function LoadingScreen({ onDone }: { onDone: () => void }) {
                 </AnimatePresence>
               </div>
               <div className="flex items-center gap-4">
-                <span className="hidden font-mono text-[11px] uppercase tracking-[0.3em] text-ink/60 sm:block">Press any key</span>
+                <span className="hidden font-mono text-xs uppercase tracking-[0.3em] text-ink/60 sm:block">Press any key</span>
                 <svg viewBox="0 0 40 40" className="size-10 animate-spin [animation-duration:1.4s]">
                   {Array.from({ length: 8 }).map((_, i) => (
                     <rect key={i} x="18.5" y="2" width="3" height="9" fill={i < 3 ? "#ff5a1f" : "#c9ced3"} transform={`rotate(${i * 45} 20 20)`} />

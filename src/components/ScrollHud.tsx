@@ -33,7 +33,7 @@ export function ScrollHud() {
           const on = active === s.id;
           return (
             <a key={s.id} href={`#${s.id}`} className="group flex items-center justify-end gap-3">
-              <span className={`font-mono text-[10px] uppercase tracking-[0.25em] transition-all duration-300 ${on ? "text-sky" : "text-ink/60"} opacity-0 group-hover:opacity-100`}>
+              <span className={`font-mono text-xs uppercase tracking-[0.25em] transition-all duration-300 ${on ? "text-sky" : "text-ink/60"} opacity-0 group-hover:opacity-100`}>
                 {String(i).padStart(2, "0")} {s.label}
               </span>
               <span className={`block h-px transition-all duration-500 ${on ? "w-10 bg-sky" : "w-4 bg-ink/30 group-hover:w-6"}`} />

@@ -8,7 +8,7 @@ import { Reveal } from "@/components/Reveal";
 
 function Waveform() {
   return (
-    <div aria-hidden className="flex h-10 items-center gap-[3px]">
+    <div aria-hidden className="hidden h-10 items-center gap-[3px] sm:flex">
       {Array.from({ length: 36 }).map((_, i) => (
         <motion.span
           key={i}
@@ -44,7 +44,7 @@ export function Transmissions() {
                 onClick={() => setI(k)}
                 className={`clip-btn relative flex shrink-0 flex-col justify-center px-5 py-4 text-left transition lg:flex-1 ${k === i ? "bg-sky/15 ring-1 ring-inset ring-sky/50" : "bg-card/70 ring-1 ring-inset ring-ink/10 hover:bg-card"}`}
               >
-                <div className={`font-mono text-[10px] uppercase tracking-[0.25em] ${k === i ? "text-signal-deep" : "text-ink/60"}`}>{tr.rank.split(" · ")[1] ?? "Testimonial"}</div>
+                <div className={`font-mono text-xs uppercase tracking-[0.25em] ${k === i ? "text-signal-deep" : "text-ink/60"}`}>{tr.rank.split(" · ")[1] ?? "Testimonial"}</div>
                 <div className="mt-1 font-display text-sm font-bold uppercase tracking-wider text-ink">{tr.from}</div>
                 {k === i && !paused && (
                   <motion.span key={`bar-${i}`} className="absolute bottom-0 left-0 h-[2px] bg-sky" initial={{ width: 0 }} animate={{ width: "100%" }} transition={{ duration: 7, ease: "linear" }} />
@@ -57,7 +57,7 @@ export function Transmissions() {
             <HudFrame />
             <div className="scanlines pointer-events-none absolute inset-0" />
             <div className="flex items-center justify-between">
-              <span className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.3em] text-signal-deep">
+              <span className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.3em] text-signal-deep">
                 <span className="size-2 animate-pulse rounded-full bg-signal" /> Testimonial {String(i + 1).padStart(2, "0")} / {String(transmissions.length).padStart(2, "0")}
               </span>
               <Waveform />

@@ -4,7 +4,6 @@ import { LoadingScreen } from "@/components/LoadingScreen";
 import { Ambience } from "@/components/Ambience";
 import { Reticle } from "@/components/Reticle";
 import { ScrollHud } from "@/components/ScrollHud";
-import { HireBeacon } from "@/components/HireBeacon";
 import { Nav } from "@/components/Nav";
 import { Hero } from "@/sections/Hero";
 import { Missions } from "@/sections/Missions";
@@ -32,7 +31,6 @@ export default function Home() {
         <Contact />
       </main>
       <Footer />
-      <HireBeacon />
     </>
   );
 }

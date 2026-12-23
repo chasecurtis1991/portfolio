@@ -17,6 +17,11 @@ export const metadata: Metadata = {
     description: "Interfaces people remember. React, TypeScript, motion.",
     type: "website",
   },
+  twitter: {
+    card: "summary_large_image",
+    title: "Chase Curtis · Frontend Engineer",
+    description: "Interfaces people remember. React, TypeScript, motion.",
+  },
 };
 
 export const viewport: Viewport = { themeColor: "#f4f5f6" };

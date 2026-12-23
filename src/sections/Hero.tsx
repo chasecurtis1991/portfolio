@@ -82,7 +82,7 @@ function Portrait({ ready }: { ready: boolean }) {
         ) : (
           <div aria-hidden className="relative grid h-full w-full place-items-center">
             <span className="font-display text-[9rem] font-semibold leading-none text-ink/[0.06]">CC</span>
-            <span className="absolute bottom-[24%] font-mono text-[10px] uppercase tracking-[0.35em] text-ink/60">Render incoming</span>
+            <span className="absolute bottom-[24%] font-mono text-xs uppercase tracking-[0.35em] text-ink/60">Render incoming</span>
             <div className="absolute inset-x-0 top-0 h-16 animate-scan bg-gradient-to-b from-transparent via-signal/15 to-transparent" />
           </div>
         )}
@@ -99,7 +99,7 @@ function Portrait({ ready }: { ready: boolean }) {
           initial={{ opacity: 0, x: -14, filter: "blur(6px)" }}
           animate={showTags ? { opacity: 1, x: 0, filter: "blur(0px)" } : {}}
           transition={{ delay: tag.d, duration: 0.55, ease }}
-          className={`clip-tag glass-tag absolute ${tag.c} py-1.5 pl-4 pr-4 font-mono text-[10px] font-semibold uppercase tracking-[0.22em] ${tag.red ? "text-signal-deep" : "text-ink"}`}
+          className={`clip-tag glass-tag absolute ${tag.c} py-1.5 pl-4 pr-4 font-mono text-[11px] font-semibold uppercase tracking-[0.22em] ${tag.red ? "text-signal-deep" : "text-ink"}`}
         >
           {tag.t}
         </motion.span>
@@ -141,19 +141,19 @@ export function Hero({ ready }: { ready: boolean }) {
       <div className="container relative grid items-center gap-12 lg:grid-cols-[1.25fr_1fr]">
         <motion.div style={{ y: contentY, opacity: contentOpacity, x: textX, translateY: textY }}>
           <motion.div {...stagger(0)} className="mb-8 flex flex-wrap items-center gap-3">
-            <span className="clip-tag flex items-center gap-2 bg-sky/10 px-4 py-1.5 font-mono text-[11px] uppercase tracking-[0.25em] text-sky ring-1 ring-inset ring-sky/30">
+            <span className="clip-tag flex items-center gap-2 bg-sky/10 px-4 py-1.5 font-mono text-xs uppercase tracking-[0.25em] text-sky ring-1 ring-inset ring-sky/30">
               <span className="relative flex size-2">
                 <span className="absolute inset-0 animate-pulse-ring rounded-full bg-emerald-400" />
                 <span className="relative size-2 rounded-full bg-emerald-400" />
               </span>
               {profile.available ? "Available for hire" : "Currently booked"}
             </span>
-            <span className="font-mono text-[11px] uppercase tracking-[0.25em] text-ink/60">Portfolio // 2026</span>
+            <span className="font-mono text-xs uppercase tracking-[0.25em] text-ink/60">Portfolio // 2026</span>
           </motion.div>
 
           <motion.h1 {...stagger(1)} className="font-display font-black uppercase leading-[0.85] tracking-tight">
             <span className="glitch block text-[17vw] text-ink sm:text-[15vw] lg:text-[8.5rem]" data-text="Chase">Chase</span>
-            <span className="glitch block text-[17vw] text-signal sm:text-[15vw] lg:text-[8.5rem]" data-text="Curtis">Curtis</span>
+            <span className="glitch block text-[17vw] text-[#f5541a] sm:text-[15vw] lg:text-[8.5rem]" data-text="Curtis">Curtis</span>
           </motion.h1>
 
           <motion.p {...stagger(2)} className="mt-6 h-8 text-xl md:text-2xl">
@@ -183,7 +183,7 @@ export function Hero({ ready }: { ready: boolean }) {
         initial={{ opacity: 0 }}
         animate={ready ? { opacity: 1 } : {}}
         transition={{ delay: 1.6 }}
-        className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 flex-col md:flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.3em] text-ink/60"
+        className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 flex-col md:flex items-center gap-2 font-mono text-xs uppercase tracking-[0.3em] text-ink/60"
       >
         Scroll to brief
         <motion.span animate={{ y: [0, 8, 0] }} transition={{ repeat: Infinity, duration: 1.6 }} className="block h-8 w-px bg-gradient-to-b from-sky to-transparent" />

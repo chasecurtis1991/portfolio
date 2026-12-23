@@ -26,17 +26,19 @@ function MissionCard({ m, index }: { m: Mission; index: number }) {
         onPointerMove={onMove}
         onPointerLeave={reset}
         style={{ rotateX: srx, rotateY: sry, transformStyle: "preserve-3d" }}
-        className="clip-panel group relative soft-shadow grid gap-6 bg-card/90 p-6 ring-1 ring-inset ring-ink/10 backdrop-blur-sm md:p-8 lg:grid-cols-[1fr_1.15fr] lg:gap-10 lg:p-10"
+        className="clip-panel group relative soft-shadow grid gap-6 bg-card/90 p-6 ring-1 ring-inset ring-ink/10 backdrop-blur-sm md:p-8 lg:grid-cols-[0.85fr_1.5fr] lg:gap-10 lg:p-10"
       >
         <HudFrame className="opacity-0 transition-opacity duration-500 group-hover:opacity-100" color="border-signal" />
-        <motion.div aria-hidden style={{ left: glareX }} className="pointer-events-none absolute -top-1/2 h-[200%] w-40 -translate-x-1/2 rotate-12 bg-gradient-to-r from-transparent via-sky/10 to-transparent" />
+        <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+          <motion.div style={{ left: glareX }} className="absolute -top-1/2 h-[200%] w-40 -translate-x-1/2 rotate-12 bg-gradient-to-r from-transparent via-sky/10 to-transparent" />
+        </div>
 
         <div className="relative flex flex-col" style={{ transform: "translateZ(40px)" }}>
           <div className="flex items-center gap-4">
             <span className="font-display text-6xl font-black leading-none text-signal md:text-7xl">
               {String(index + 1).padStart(2, "0")}
             </span>
-            <div className="font-mono text-[11px] uppercase tracking-[0.25em]">
+            <div className="font-mono text-xs uppercase tracking-[0.25em]">
               <div className="text-signal-deep">{m.year}</div>
               <div className="mt-1 text-ink/60">{m.client}</div>
             </div>
@@ -52,7 +54,7 @@ function MissionCard({ m, index }: { m: Mission; index: number }) {
           </ul>
           <div className="mt-6 flex flex-wrap gap-2">
             {m.stack.map((s) => (
-              <span key={s} className="clip-tag bg-sky/10 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.2em] text-sky">{s}</span>
+              <span key={s} className="clip-tag bg-sky/10 px-3 py-1 font-mono text-xs uppercase tracking-[0.2em] text-sky">{s}</span>
             ))}
           </div>
           <a href={m.link} target="_blank" rel="noreferrer" className="mt-auto inline-flex w-fit items-center gap-2 pt-8 font-display text-sm font-bold uppercase tracking-[0.2em] text-signal-deep transition hover:gap-4 hover:text-ink">
@@ -64,12 +66,9 @@ function MissionCard({ m, index }: { m: Mission; index: number }) {
           <Image
             src={m.image}
             alt={`${m.title} screenshot`}
-            className="h-full w-full object-cover object-top opacity-70 grayscale-[60%] transition duration-700 group-hover:scale-105 group-hover:opacity-100 group-hover:grayscale-0"
-            sizes="(min-width: 1100px) 40vw, 90vw"
+            className="h-full w-full object-cover object-top transition duration-700 group-hover:scale-[1.03]"
+            sizes="(min-width: 1100px) 50vw, 90vw"
           />
-          <div className="scanlines pointer-events-none absolute inset-0" />
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-10 animate-scan bg-gradient-to-b from-transparent via-sky/25 to-transparent" />
-          <div className="absolute left-3 top-3 font-mono text-[9px] uppercase tracking-[0.3em] text-sky/80">Project {String(index + 1).padStart(2, "0")}</div>
         </div>
       </motion.article>
     </div>
@@ -106,15 +105,15 @@ export function Missions() {
               <SectionHeading index="01" label="Portfolio" title="Selected work" kicker="Real projects, shipped to real users. Keep scrolling to see each one." />
             </div>
             {missions.map((m, i) => (
-              <div key={m.code} className="w-[72vw] max-w-[1050px] shrink-0">
+              <div key={m.code} className="w-[80vw] max-w-[1240px] shrink-0">
                 <MissionCard m={m} index={i} />
               </div>
             ))}
           </motion.div>
           <div className="container mt-10 flex items-center gap-4">
-            <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-ink/60">Progress</span>
+            <span className="font-mono text-xs uppercase tracking-[0.3em] text-ink/60">Progress</span>
             <div className="h-px flex-1 bg-ink/10"><motion.div style={{ width: bar }} className="h-full bg-signal" /></div>
-            <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-ink/60">{missions.length} projects</span>
+            <span className="font-mono text-xs uppercase tracking-[0.3em] text-ink/60">{missions.length} projects</span>
           </div>
         </div>
       </div>
